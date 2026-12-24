@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="絶対幸運 — 悪い結果は、なかったことにします。">
-<meta name="theme-color" content="#efeee9">
+<meta name="theme-color" content="#8CCBEA">
 <title>絶対幸運 — 悪い結果は、なかったことにします。</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -17,1012 +17,340 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  /* A案「和紙と墨」（2026-12-07）：生成りの地に墨。朱は判子と点数だけ。光・グラデ・模様は使わない */
+  /* 黒い線（.slot）は裁断機の口。線の上にあるのが残った紙、下にあるのが裁断された紙。
+     色は地の色・黒・白だけ。結果が出ると、地の色はその人のラッキーカラーになる */
   :root {
-    --sumi: #2b2118;
-    --kinari: #f4efe4;
-    --shu: #b8402a;
-    --hai: #6f675e;
-    --line: rgba(43, 33, 24, .22);
-    --wash: rgba(43, 33, 24, .05);
-    /* JS（月の演出）が var(--gold-light) を直接使うので別名だけ残す */
-    --gold-light: var(--kinari);
-    --serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "HGS明朝E", serif;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
-    font-family: var(--serif);
-    color: var(--sumi);
-    background: var(--kinari);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  main {
-    position: relative;
-    width: 100%;
-    max-width: 520px;
-    padding: 36px 20px 12px;
-    padding-top: max(36px, env(safe-area-inset-top));
-    flex: 1;
-  }
-  [hidden] { display: none !important; }
-
-  /* ---------- タイトル ---------- */
-  header { text-align: center; }
-  .crest {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 4px;
-    background: var(--shu);
-    color: var(--kinari);
-    font-size: 1.3rem;
-    font-weight: 700;
-  }
-  h1 {
-    margin: 16px 0 0;
-    font-size: clamp(2.4rem, 12vw, 3.4rem);
-    letter-spacing: .04em;
-    padding-left: .04em;
-    line-height: 1.15;
-    color: var(--sumi);
-  }
-  .catch {
-    margin: 14px 0 0;
-    font-size: .98rem;
-    letter-spacing: .02em;
-    color: var(--sumi);
-  }
-  .today {
-    margin: 8px 0 0;
-    font-size: .8rem;
-    color: var(--hai);
-  }
-
-  /* ---------- ボタン ---------- */
-  .btn {
-    font-family: inherit;
-    cursor: pointer;
-    border: none;
-    border-radius: 6px;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform .12s ease, opacity .2s ease;
-  }
-  .btn:active { transform: translateY(1px); }
-  .btn:focus-visible { outline: 2px solid var(--sumi); outline-offset: 3px; }
-  .btn-main {
-    display: block;
-    width: 100%;
-    margin: 28px auto 0;
-    padding: 18px 16px;
-    font-size: clamp(1.1rem, 5vw, 1.3rem);
-    font-weight: 700;
-    letter-spacing: .06em;
-    color: var(--kinari);
-    background: var(--sumi);
-  }
-  .btn-main:hover { opacity: .88; }
-  @keyframes breathe { to { opacity: 1; } }
-
-  /* ---------- プロフィール（入力・表示） ---------- */
-  .panel {
-    margin-top: 28px;
-    padding: 20px 0 4px;
-    border-top: 1px solid var(--line);
-  }
-  .panel-title {
-    margin: 0;
-    font-size: 1.05rem;
-    letter-spacing: .04em;
-    text-align: center;
-    color: var(--sumi);
-  }
-  .field { margin: 18px 0 0; padding: 0; border: none; min-width: 0; }
-  .field > label, .field > legend {
-    display: block;
-    padding: 0;
-    margin-bottom: 6px;
-    font-size: .82rem;
-    color: var(--sumi);
-  }
-  .field .req {
-    margin-left: .6em;
-    font-size: .7rem;
-    color: var(--hai);
-  }
-  .field input[type="text"], .field input[type="date"] {
-    display: block;
-    width: 100%;
-    min-height: 48px;
-    padding: 10px 12px;
-    font-family: inherit;
-    font-size: 16px;
-    color: var(--sumi);
-    background: transparent;
-    border: 1px solid var(--line);
-    border-radius: 6px;
+    --ground: #8CCBEA;
+    --ink: #111;
+    --paper: #fff;
+    --mute: #ececec;
+    --pad: 20px;
+    --vh: 100vh;
+    --head: calc(57px + env(safe-area-inset-top, 0px)); /* 題と日付の高さ */
+    --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+    --num: "Helvetica Neue", Helvetica, Arial, sans-serif;
     color-scheme: light;
-    -webkit-appearance: none;
-    appearance: none;
   }
-  .field input::placeholder { color: var(--hai); opacity: .7; }
-  /* 生年月日は 年・月・日 の3つの選択（iPhone のカレンダー入力は年をさかのぼりにくいため） */
-  .birth { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; }
-  .birth select {
-    width: 100%;
-    min-height: 48px;
-    padding: 10px 26px 10px 12px;
-    font-family: inherit;
-    font-size: 16px;
-    color: var(--sumi);
-    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236f675e'/%3E%3C/svg%3E") no-repeat right 11px center;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  .birth select.empty { color: var(--hai); }
-  .birth select:focus { outline: none; border-color: var(--sumi); }
-  .field input[type="text"]:focus, .field input[type="date"]:focus {
-    outline: none;
-    border-color: var(--sumi);
-  }
-  .blood { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .blood label { position: relative; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .blood input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .blood span {
-    display: block;
-    padding: 11px 0 12px;
-    text-align: center;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--hai);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    transition: background .2s ease, color .2s ease;
-  }
-  .blood input:checked + span {
-    color: var(--kinari);
-    border-color: var(--sumi);
-    background: var(--sumi);
-  }
-  .blood input:focus-visible + span { outline: 2px solid var(--sumi); outline-offset: 2px; }
-  .form-error {
-    margin: 14px 0 0;
-    padding: 0 0 0 10px;
-    font-size: .86rem;
-    line-height: 1.7;
-    color: var(--shu);
-    border-left: 2px solid var(--shu);
-  }
-  .btn-save {
-    display: block;
-    width: 100%;
-    margin-top: 22px;
-    padding: 15px;
-    font-size: 1.02rem;
-    font-weight: 700;
-    letter-spacing: .06em;
-    color: var(--kinari);
-    background: var(--sumi);
-  }
-  .btn-save:hover { opacity: .88; }
-  .btn-sub {
-    padding: 7px 16px;
-    font-size: .8rem;
-    color: var(--sumi);
-    background: transparent;
-    border: 1px solid var(--line);
-  }
-  .btn-sub:disabled { opacity: .4; cursor: default; }
-  .btn-cancel { display: block; margin: 12px auto 0; }
-  .privacy {
-    margin: 14px 0 0;
-    font-size: .75rem;
-    line-height: 1.7;
-    text-align: center;
-    color: var(--hai);
-  }
-  .profile { text-align: center; padding-top: 20px; padding-bottom: 0; }
-  .profile-name {
-    margin: 0;
-    font-size: 1.3rem;
-    font-weight: 700;
-    letter-spacing: .04em;
-    color: var(--sumi);
-    overflow-wrap: anywhere;
-  }
-  .profile-name small { font-size: .7em; font-weight: 400; color: var(--hai); margin-left: .2em; }
-  .profile-meta { margin: 6px 0 0; font-size: .88rem; line-height: 1.7; color: var(--sumi); }
-  .profile-meta.sub { margin-top: 2px; font-size: .78rem; color: var(--hai); }
-  .profile .btn-sub { margin-top: 12px; }
-
-  /* ---------- 占い実行ステージ ---------- */
-  .stage {
-    margin-top: 28px;
-    padding: 20px 0 4px;
-    border-top: 1px solid var(--line);
-    text-align: center;
-    overflow: hidden;
-  }
-  .counter-run {
-    font-size: 1.02rem;
-    color: var(--sumi);
-    font-variant-numeric: tabular-nums;
-  }
-  .counter-trash {
-    margin-top: 4px;
-    font-size: .9rem;
-    color: var(--hai);
-    font-variant-numeric: tabular-nums;
-    min-height: 1.5em;
-  }
-  .counter-trash.bump { animation: bump .18s ease; }
-  @keyframes bump { 50% { transform: scale(1.08); } }
-  .ticker {
-    position: relative;
-    height: 64px;
-    margin-top: 10px;
-  }
-  .ghost {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 12px;
-    font-size: clamp(.9rem, 4.4vw, 1.2rem);
-    font-weight: 700;
-    white-space: nowrap;
-    color: var(--sumi);
-    animation: ghostIn .1s ease-out both;
-    pointer-events: none;
-  }
-  .ghost .x { color: var(--hai); margin-left: .4em; visibility: hidden; }
-  /* 読める時間（JS の stepMsFor()）だけ留まってから、.fly でゴミ箱へ。所要時間は JS が指定する */
-  .ghost.fly { animation: toTrash .4s cubic-bezier(.5, 0, .9, .5) forwards; }
-  .ghost.fly .x { visibility: visible; }
-  @keyframes ghostIn {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: none; }
-  }
-  @keyframes toTrash {
-    0% { opacity: 1; transform: translateY(0) scale(1); color: var(--hai); text-decoration: line-through; }
-    100% { opacity: 0; transform: translateY(78px) scale(.15) rotate(14deg); color: var(--hai); text-decoration: line-through; }
-  }
-  .ghost.keep {
-    color: var(--shu);
-    animation: keepPop .5s ease forwards;
-  }
-  @keyframes keepPop {
-    0% { opacity: 0; transform: scale(.8); }
-    100% { opacity: 1; transform: scale(1); }
-  }
-  /* タロットと易だけ、ゴーストに「アプリが引く」小演出を付ける。時間はすべて JS が指定する：
-     --draw-ms＝drawRevealMsFor()、--flip-delay／--flip-ms＝ANIM.TAROT_LEAD_MS／TAROT_FLIP_MS、--line-ms＝ANIM.ICHING_LINE_MS */
-  .ghost.draw {
-    top: 0;
-    height: 64px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-size: clamp(.8rem, 3.8vw, 1.1rem);
-  }
-  .draw-text { display: inline-grid; }
-  .draw-caption, .draw-result { grid-area: 1 / 1; }
-  .draw-caption { animation: drawOut .1s ease-in var(--draw-ms) both; }
-  .draw-result { animation: drawIn .15s ease-out var(--draw-ms) both; }
-  @keyframes drawOut { to { opacity: 0; } }
-  @keyframes drawIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: none; }
-  }
-  .draw-card { flex: none; width: 42px; height: 58px; perspective: 300px; }
-  .draw-card-inner {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    animation: drawFlip var(--flip-ms) ease-in-out var(--flip-delay) both;
-  }
-  .draw-card-back, .draw-card-face {
-    position: absolute;
-    inset: 0;
-    border-radius: 4px;
-    border: 1px solid var(--sumi);
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-  }
-  .draw-card-back { background: repeating-linear-gradient(45deg, var(--sumi) 0 3px, #3a3a36 3px 6px); }
-  .draw-card-face {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 2px;
-    font-size: .62rem;
-    line-height: 1.25;
-    white-space: normal;
-    color: var(--sumi);
-    background: var(--paper-hi);
-    transform: rotateY(180deg);
-  }
-  @keyframes drawFlip {
-    from { transform: rotateY(0); }
-    to { transform: rotateY(180deg); }
-  }
-  .draw-hex {
-    flex: none;
-    position: relative;
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-start;
-    gap: 4px;
-    width: 40px;
-    height: 56px;
-  }
-  .draw-line {
-    height: 6px;
-    border-radius: 1px;
-    background: var(--sumi);
-    animation: drawLine var(--line-ms) ease-out both;
-  }
-  .draw-line.yin { background: linear-gradient(90deg, var(--sumi) 0 40%, transparent 40% 60%, var(--sumi) 60% 100%); }
-  @keyframes drawLine {
-    from { opacity: 0; transform: translateY(-10px) scaleX(.3); }
-    to { opacity: 1; transform: none; }
-  }
-  .draw-coin {
-    position: absolute;
-    left: -18px;
-    top: 22px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: 1px solid var(--sumi);
-    background: var(--hai);
-    animation: drawCoin var(--line-ms) ease-in-out 6, drawOut .1s linear var(--draw-ms) forwards;
-  }
-  @keyframes drawCoin {
-    0% { transform: translateY(8px) rotateX(0); }
-    50% { transform: translateY(-8px) rotateX(180deg); }
-    100% { transform: translateY(8px) rotateX(360deg); }
-  }
-  /* 残り11種の小演出（v5.8）。ゴーストの左に、その占いらしい小さなビジュアルを添える。
-     止まるまでの時間は --fx-ms＝ANIM.FX_MS（その占いの stepMsFor() の内側）。各パーツの遅延は JS が指定する
-     fxOn／fxBlink／fxGlow は JS が名前で呼ぶので名前は残し、中身を光のない墨にした */
-  .ghost.fx {
-    top: 0;
-    height: 64px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-size: clamp(.8rem, 3.8vw, 1.1rem);
-  }
-  .fx-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .fx-box {
-    flex: none;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 60px;
-    height: 60px;
-    font-size: .7rem;
-    line-height: 1;
-    color: var(--sumi);
-  }
-  @keyframes fxIn {
-    from { opacity: 0; transform: scale(.4); }
-    to { opacity: 1; transform: none; }
-  }
-  @keyframes fxShow { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes fxOut { to { opacity: 0; } }
-  @keyframes fxRise {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: none; }
-  }
-  @keyframes fxBlink { 50% { background: rgba(23, 23, 23, .25); } }
-  @keyframes fxOn { to { background: var(--sumi); color: var(--kinari); } }
-  @keyframes fxStop { to { color: var(--shu); } }
-  @keyframes fxGlow { to { box-shadow: 0 0 0 2px var(--sumi); } }
-  .fx-in { animation: fxIn .12s ease-out both; }
-  .fx-show { animation: fxShow .06s linear both; }
-  .fx-rise { animation: fxRise .14s ease-out both; }
-  .fx-stop { animation: fxStop .2s ease-out var(--fx-ms) both; }
-  /* リール：記号や文字が速く切り替わり、最後の1つで止まる（星座・干支・誕生日のカレンダー） */
-  .fx-reel { display: block; height: var(--fx-h, 40px); overflow: hidden; }
-  .fx-reel-strip { display: block; animation: fxReel var(--fx-ms) both; }
-  .fx-reel-item { display: block; height: var(--fx-h, 40px); line-height: var(--fx-h, 40px); }
-  @keyframes fxReel {
-    from { transform: translateY(0); }
-    to { transform: translateY(calc(var(--fx-h, 40px) * var(--fx-n, 0) * -1)); }
-  }
-  .fx-zodiac { --fx-h: 56px; font-size: 2.3rem; }
-  .fx-blood { display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 4px; padding: 4px; }
-  .fx-blood-cell {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 24px;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    font-size: .8rem;
-  }
-  .fx-kyusei { display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 2px; padding: 3px; }
-  .fx-kyusei-cell {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 16px;
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    font-size: .66rem;
-  }
-  .fx-shichu { gap: 8px; }
-  .fx-pillar {
+  @supports (height: 100svh) { :root { --vh: 100svh; } }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; background: var(--ground); transition: background-color .6s ease; }
+  body {
+    min-height: var(--vh);
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    width: 22px;
-    height: 58px;
-    padding-top: 2px;
-    border-left: 1px solid var(--sumi);
-    border-right: 1px solid var(--sumi);
+    font: 400 15px/1.8 var(--sans);
+    color: var(--ink);
+    line-break: strict;
+    overflow-wrap: anywhere;
   }
-  .fx-pillar-label { font-size: .5rem; color: var(--hai); }
-  .fx-pillar-char { font-size: 1rem; color: var(--sumi); }
-  .fx-numerology { flex-direction: column; gap: 5px; }
-  .fx-num-digits { display: flex; gap: 1px; font-size: .68rem; color: var(--hai); font-variant-numeric: tabular-nums; }
-  .fx-num-stage { display: grid; align-items: center; justify-items: center; height: 32px; }
-  .fx-num-step { grid-area: 1 / 1; font-size: .95rem; }
-  .fx-num-step.final { font-size: 1.9rem; }
-  .fx-eto { flex-direction: column; gap: 4px; }
-  .fx-eto-row { display: flex; align-items: center; gap: 3px; --fx-h: 30px; }
-  .fx-eto-mine { font-size: 1.15rem; color: var(--sumi); }
-  .fx-eto-arrow { font-size: .6rem; color: var(--hai); }
-  .fx-eto-row .fx-reel { width: 26px; font-size: 1.15rem; border: 1px solid var(--line); border-radius: 3px; }
-  .fx-eto-rel { font-size: .62rem; }
-  /* カレンダーの1ページ（誕生日占い・六曜） */
-  .fx-cal {
-    position: relative;
-    display: block;
-    width: 42px;
-    height: 52px;
-    border-radius: 3px;
-    overflow: hidden;
-    color: var(--sumi);
-    background: var(--paper-hi);
-    border: 1px solid var(--line);
-    --fx-h: 38px;
-  }
-  .fx-cal-head { display: block; height: 14px; line-height: 14px; font-size: .55rem; color: var(--kinari); background: var(--sumi); }
-  .fx-cal-day { display: block; height: 38px; line-height: 38px; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
-  .fx-cal .fx-reel { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
-  .fx-cal.bday .fx-cal-head { background: var(--hai); }
-  .fx-cal-sheet {
-    position: absolute;
-    inset: 14px 0 0 0;
-    background: var(--paper-hi);
-    transform-origin: top center;
-    animation: fxFlip calc(var(--fx-ms) * .5) ease-in both;
-  }
-  @keyframes fxFlip {
-    from { opacity: 1; transform: perspective(120px) rotateX(0); }
-    to { opacity: 0; transform: perspective(120px) rotateX(-95deg); }
-  }
-  .fx-stamp {
-    position: absolute;
-    right: 0;
-    bottom: 2px;
+  main { flex: 1; }
+  button, input, select { font: inherit; color: inherit; border-radius: 0; touch-action: manipulation; }
+  /* 欄にエラーが出ている間は、エラー文が見出しと入れ替わる（どの文も欄の名前で始まる） */
+  .sr, .bad .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .defs { position: absolute; }
+
+  /* 図と紙の色 */
+  .k { fill: var(--ink); } .w { fill: var(--paper); } .g { fill: var(--ground); } .m { fill: var(--mute); } .d { fill: #333; }
+  .ln { fill: none; stroke: var(--ink); stroke-linejoin: round; }
+  /* <use> の複製には親子関係の指定が届かないので、図の文字はクラスだけで決める */
+  .t { font-family: var(--sans); font-weight: 700; font-feature-settings: "palt"; }
+  .n { font-family: var(--num); font-weight: 700; }
+  .thin { font-weight: 400; }
+
+  .head {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border: 2px solid var(--shu);
-    border-radius: 50%;
-    font-size: .72rem;
-    color: var(--shu);
+    align-items: baseline;
+    justify-content: space-between;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) var(--pad) 12px;
+  }
+  h1 { font-size: 24px; font-weight: 700; line-height: 1.2; font-feature-settings: "palt"; }
+  .head p { font-size: 13px; line-height: 1.2; font-feature-settings: "palt"; }
+  .slot { height: 8px; background: var(--ink); position: relative; z-index: 2; }
+
+  /* ---------- はじめの画面 ---------- */
+  .home-in { padding: 0 var(--pad); }
+  .copy svg { display: block; width: 100%; height: auto; overflow: hidden; }
+  .leave .copy svg { overflow: visible; clip-path: inset(0 -20px -100vh -20px); }
+  .leave .copy svg > text, .leave .form, .leave .ready { opacity: 0; transition: opacity .16s; }
+  .field { min-width: 0; margin-top: 18px; position: relative; }
+  .form { margin-top: 6px; }
+  .label { display: block; font-size: 13px; font-weight: 600; line-height: 1; padding-bottom: 8px; }
+  .err {
+    width: fit-content;
+    margin: -5px 0 4px;
+    padding: 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 22px;
+    color: #fff;
+    background: var(--ink);
+  }
+  input[type="text"], select {
+    display: block;
+    width: 100%;
+    height: 50px;
+    padding: 0 12px;
+    font-size: 17px;
     background: var(--paper);
-    animation: fxStamp .16s ease-in calc(var(--fx-ms) * .6) both;
+    border: 0;
+    -webkit-appearance: none;
+    appearance: none;
   }
-  @keyframes fxStamp {
-    from { opacity: 0; transform: scale(2.4) rotate(-12deg); }
-    to { opacity: 1; transform: scale(1) rotate(-12deg); }
+  input::placeholder { color: #6e6e6e; opacity: 1; }
+  select {
+    padding-right: 22px;
+    background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M0 0h10L5 7z' fill='%23111'/%3E%3C/svg%3E") no-repeat right 10px center;
   }
-  .fx-compass { display: block; position: relative; width: 56px; height: 56px; border: 1px solid var(--sumi); border-radius: 50%; }
-  .fx-compass-mark { position: absolute; left: 50%; top: 50%; font-size: .5rem; color: var(--hai); }
-  .fx-compass-needle {
-    position: absolute;
-    left: calc(50% - 1px);
-    bottom: 50%;
-    width: 2px;
-    height: 17px;
-    background: var(--shu);
-    transform-origin: bottom center;
-    animation: fxSpin var(--fx-ms) cubic-bezier(.2, .7, .3, 1) both;
-  }
-  @keyframes fxSpin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(var(--fx-angle, 0deg)); }
-  }
-  .fx-compass-none { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .6rem; color: var(--hai); }
-  .fx-moon-wrap { display: block; position: relative; width: 46px; height: 46px; border-radius: 50%; }
-  .fx-moon-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #2b2118; border: 1px solid var(--sumi); }
-  .fx-moon-half { position: absolute; top: 0; width: 50%; height: 100%; background: var(--gold-light); }
-  .fx-moon-ell { position: absolute; top: 0; height: 100%; border-radius: 50%; }
-  .fx-ring { display: block; position: relative; width: 56px; height: 56px; }
-  .fx-ring-dot { position: absolute; left: calc(50% - 1.5px); top: calc(50% - 1.5px); width: 3px; height: 3px; border-radius: 50%; background: var(--hai); }
-  .fx-ring-dot.natal { background: var(--shu); }
-  .fx-ring-dot.today { left: calc(50% - 3px); top: calc(50% - 3px); width: 6px; height: 6px; }
-  .fx-ring-mark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
-  .trash {
-    display: inline-block;
-    padding: 2px 10px;
-    font-size: .78rem;
-    line-height: 1.6;
-    color: var(--hai);
-    border: 1px solid var(--line);
-    border-radius: 3px;
-  }
-  .trash.shake { animation: shake .16s linear; }
-  @keyframes shake {
-    25% { transform: rotate(-6deg); }
-    75% { transform: rotate(6deg); }
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px;
-    margin-top: 14px;
-  }
-  .chip {
-    position: relative;
-    padding: 3px 9px;
-    font-size: .74rem;
-    border-radius: 3px;
-    border: 1px solid var(--line);
-    color: var(--hai);
-    transition: opacity .25s ease, transform .25s ease, background .25s ease, color .25s ease;
-  }
-  .chip.active { border-color: var(--sumi); color: var(--sumi); }
-  .chip.discarded {
-    opacity: .4;
-    color: var(--hai);
-    text-decoration: line-through;
-  }
-  .chip.discarded::after { content: none; }
-  .chip.kept {
-    opacity: 1;
-    color: var(--kinari);
-    font-weight: 700;
-    border-color: var(--sumi);
-    background: var(--sumi);
-  }
-  .chip.kept.final { background: var(--shu); border-color: var(--shu); }
-  @keyframes finalGlow { to { opacity: 1; } }
-  .btn-skip { margin-top: 16px; }
-
-  /* ---------- 結果カード ---------- */
-  .card {
-    position: relative;
-    margin-top: 28px;
-    padding: 26px 18px 22px;
-    border: 1px solid var(--sumi);
-    border-radius: 2px;
-    color: var(--sumi);
-    text-align: center;
-    background: var(--paper-hi);
-    animation: cardIn .5s ease-out both;
-  }
-  @keyframes cardIn {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: none; }
-  }
-  .owner {
-    margin: 0 0 14px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--line);
-    font-size: 1.05rem;
-    font-weight: 700;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-  }
-  .owner small { display: block; margin-top: 2px; font-size: .76rem; font-weight: 400; color: var(--hai); }
-  .summary {
-    margin: 0;
-    font-size: .9rem;
-    line-height: 1.7;
-  }
-  .summary b { font-variant-numeric: tabular-nums; }
-  .adopted {
-    margin: 24px 0 0;
-    font-size: .8rem;
-    color: var(--hai);
-  }
-  .adopted span {
+  select.empty { color: #6e6e6e; }
+  .birth { display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 6px; }
+  .blood { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .blood label { position: relative; display: block; cursor: pointer; }
+  .blood input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .blood span { display: block; height: 50px; line-height: 50px; text-align: center; font-weight: 600; font-size: 17px; background: var(--paper); }
+  .blood input:checked + span { background: var(--ink); color: #fff; }
+  .btn {
     display: block;
-    margin-top: 2px;
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: .04em;
-    color: var(--sumi);
-  }
-  .rank {
-    display: inline-block;
-    margin: 6px 0 0;
-    font-size: clamp(3rem, 15vw, 4rem);
-    font-weight: 700;
-    line-height: 1.1;
-    color: var(--shu);
-    font-variant-numeric: tabular-nums;
-  }
-  .band { margin: 4px 0 0; font-size: .8rem; color: var(--hai); }
-  .genre {
-    margin: 24px 0 0;
-    font-size: clamp(1.2rem, 6vw, 1.5rem);
-    font-weight: 700;
-    line-height: 1.4;
-    color: var(--sumi);
-    overflow-wrap: anywhere;
-  }
-  .r-rows { margin: 14px 0 0; padding: 0; text-align: left; font-size: .9rem; line-height: 1.6; }
-  .r-rows div { display: flex; gap: .8em; padding: 6px 0; border-bottom: 1px solid var(--line); }
-  .r-rows dt { flex: none; width: 8.5em; font-size: .78rem; color: var(--hai); }
-  .r-rows dd { margin: 0; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
-  .r-notes { margin: 8px 0 0; font-size: .72rem; line-height: 1.7; text-align: left; color: var(--hai); white-space: pre-line; }
-  /* ---------- この結果の根拠（方式・計算の過程・スコアの内訳） ---------- */
-  .basis {
-    margin: 18px 0 0;
-    padding: 12px 0 0;
-    text-align: left;
-    font-size: .76rem;
-    line-height: 1.7;
-    color: var(--hai);
-    border-top: 1px solid var(--line);
-  }
-  .basis-title { margin: 0 0 4px; font-size: .8rem; font-weight: 700; color: var(--sumi); }
-  .basis-method { margin: 0; }
-  .basis-steps { margin: 6px 0 0; padding-left: 1.6em; overflow-wrap: anywhere; }
-  .basis-parts { margin: 8px 0 0; padding: 0; }
-  .basis-parts div { display: flex; gap: .8em; justify-content: space-between; padding: 2px 0; border-top: 1px dotted var(--line); }
-  .basis-parts dt { min-width: 0; overflow-wrap: anywhere; }
-  .basis-parts dd { flex: none; margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .basis-parts .total { border-top-style: solid; font-weight: 700; color: var(--sumi); }
-  .d-detail .basis { margin: 8px 0 0; padding-top: 8px; font-size: .92em; color: var(--hai); }
-  .d-detail .basis-title { font-size: 1em; color: var(--hai); }
-  .d-detail .basis-parts dd { color: var(--hai); }
-  .message {
-    margin: 14px 0 0;
-    font-size: 1rem;
-    line-height: 1.85;
-    text-align: left;
-  }
-  .lucky {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 16px;
-    margin: 24px 0 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-  }
-  .lucky div {
-    padding: 10px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .lucky dt { font-size: .7rem; color: var(--hai); }
-  .lucky dd { margin: 3px 0 0; font-size: 1rem; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
-  /* ---------- 破棄された結果（なかったことにされた灰色） ---------- */
-  .discards {
-    margin-top: 16px;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    color: var(--hai);
-  }
-  .discards > summary {
-    padding: 13px 0;
-    font-size: .84rem;
-    text-align: center;
-    color: var(--hai);
-    cursor: pointer;
-    list-style: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .discards > summary::-webkit-details-marker { display: none; }
-  .discards > summary::before { content: "▸"; display: inline-block; margin-right: .5em; transition: transform .2s ease; }
-  .discards[open] > summary::before { transform: rotate(90deg); }
-  .discards > summary:focus-visible { outline: 2px solid var(--hai); outline-offset: 2px; }
-  .discard-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2px 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: .8rem;
-    line-height: 1.9;
-  }
-  .discard-list li { min-width: 0; }
-  .d-row {
-    display: flex;
-    gap: .5em;
     width: 100%;
-    min-width: 0;
-    margin: 0;
-    padding: 4px 0;
-    font: inherit;
-    color: inherit;
-    text-align: left;
+    height: 60px;
+    margin-top: 22px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--ink);
+    border: 0;
+    cursor: pointer;
+  }
+  .link {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 600;
     background: none;
-    border: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
   }
-  .d-row::after { content: "▸"; flex: none; margin-left: auto; color: var(--hai); transition: transform .2s ease; }
-  .d-row[aria-expanded="true"]::after { transform: rotate(90deg); }
-  .d-row:hover { color: var(--sumi); }
-  .d-row:focus-visible { outline: 2px solid var(--hai); outline-offset: 1px; }
-  .d-detail {
-    margin: 2px 0 8px;
-    padding: 4px 0 4px 12px;
-    border-left: 1px solid var(--line);
-    line-height: 1.7;
-  }
-  .d-head { margin: 0 0 6px; color: var(--sumi); font-weight: 700; overflow-wrap: anywhere; }
-  .d-rows { margin: 0; }
-  .d-rows div { display: flex; gap: .8em; }
-  .d-rows dt { flex: none; width: 8.5em; color: var(--hai); }
-  .d-rows dd { margin: 0; min-width: 0; color: var(--sumi); overflow-wrap: anywhere; }
-  .d-comment { margin: 8px 0 0; color: var(--hai); }
-  .d-reason { margin: 6px 0 0; font-size: .92em; color: var(--hai); }
-  .discard-list .no { flex: none; width: 3.2em; text-align: right; font-size: .85em; color: var(--hai); font-variant-numeric: tabular-nums; }
-  .discard-list .what {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    text-decoration: line-through;
-    text-decoration-color: var(--ink-2);
-  }
-  .discards-note { margin: 8px 0 12px; font-size: .68rem; text-align: center; color: var(--hai); }
-  .actions { margin-top: 24px; display: flex; flex-direction: column; gap: 10px; }
-  .btn-copy {
-    padding: 15px;
-    font-size: 1.02rem;
-    font-weight: 700;
-    letter-spacing: .06em;
-    color: var(--kinari);
-    background: var(--sumi);
-  }
-  .btn-copy.done { background: var(--hai); }
-  .btn-again {
-    padding: 12px;
-    font-size: .86rem;
-    color: var(--sumi);
-    background: transparent;
-    border: 1px solid var(--line);
-  }
-  .btn-again small { color: var(--hai); }
+  :focus-visible, .blood input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+  [tabindex="-1"]:focus { outline: none; }
+  .privacy { margin-top: 12px; font-size: 12px; }
+  main:has(#home:not([hidden]) #profileForm:not([hidden])) + footer .foot-privacy { display: none; }
+  .ready { margin-top: 26px; position: relative; }
+  .who { font-size: 15px; line-height: 1.5; }
+  .ready .who { padding-right: 60px; }
+  .who b { font-size: 22px; font-weight: 700; margin-right: 4px; }
+  .who-sub { font-size: 14px; }
+  #editProfile { position: absolute; top: -6px; right: 0; text-align: right; }
 
-  footer {
+  /* ---------- 占いの実行 ---------- */
+  .stage {
+    --sh: min(calc((var(--vh) - var(--head) - 134px) / 2), calc((100vw - var(--pad) * 2 - 14px) / 2 * 1.4143));
+    --sw: calc(var(--sh) / 1.4143);
     position: relative;
-    width: 100%;
-    max-width: 520px;
-    margin-top: 32px;
-    line-height: 1.8;
-    padding: 18px 20px;
-    padding-bottom: max(22px, env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line);
-    text-align: left;
-    font-size: .68rem;
-    color: var(--hai);
+    overflow: hidden;
+    height: calc(var(--vh) - var(--head));
   }
+  .count { display: flex; justify-content: space-between; padding: 0 var(--pad) 12px; font-size: 14px; font-weight: 600; line-height: 20px; }
+  .seats, .bins { display: grid; grid-template-columns: repeat(2, var(--sw)); gap: 14px; justify-content: center; }
+  .seat { height: var(--sh); overflow: hidden; }
+  .bin { height: calc(var(--sh) + 60px); clip-path: inset(0 -20px -600px -20px); }
+  .seat, .bin { position: relative; }
+  .seat svg, .bin svg { position: absolute; top: 0; left: 0; width: var(--sw); height: var(--sh); }
+  .bin svg { overflow: visible; }
+  .skip { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 0 22px; color: #fff; background: var(--ink); text-decoration: none; }
 
-  footer p { margin: 0 0 8px; }
-  footer summary { cursor: pointer; color: var(--hai); }
-  footer details p { margin: 8px 0 0; }
+  /* ---------- 結果 ---------- */
+  .result { padding: 0 var(--pad); }
+  .lead { padding: 6px 0 16px; }
+  .owner-sub { margin-top: 24px; font-size: 13px; line-height: 1.75; font-feature-settings: "palt"; }
+  .tally { font-size: 14px; line-height: 1.7; font-feature-settings: "palt"; }
+  .sheet { background: var(--paper); padding: 20px; transform-origin: 0 0; }
+  .top { display: grid; grid-template-columns: 1fr auto; align-items: start; align-content: start; }
+  .top h2 { font-size: 19px; font-weight: 700; line-height: 1.3; font-feature-settings: "palt"; }
+  .score { text-align: right; font-size: 17px; font-weight: 700; line-height: 1; }
+  .score b { font: 700 72px/.74 var(--num); letter-spacing: -.045em; margin-right: 5px; }
+  .score span { display: block; margin-top: 12px; font-size: 14px; }
+  .headline { grid-column: 1 / -1; margin-top: 10px; font-size: 24px; font-weight: 700; line-height: 1.4; font-feature-settings: "palt"; }
+  .headline span, .rows dd span { display: inline-block; }
+  .figure { grid-column: 1 / -1; margin-top: 18px; }
+  .figure svg { display: block; width: 100%; }
+  .message { margin-top: 24px; font-size: 16px; line-height: 1.9; text-align: justify; }
+  .rows { margin-top: 24px; }
+  .rows div { display: grid; grid-template-columns: min(9.6em, 49%) 1fr; padding: 5px 0; font-size: 14px; line-height: 1.6; font-feature-settings: "palt"; }
+  .rows dd { font-weight: 600; }
+  .swatch { margin: 0 -8px; padding: 0 8px; background: var(--ground); }
+  .basis { margin-top: 32px; font-size: 13px; line-height: 1.75; }
+  .basis p, footer p { text-align: justify; }
+  .basis h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .basis ol { margin: 12px 0 0 1.5em; }
+  .basis li { padding-left: 2px; margin-top: 6px; }
+  .basis .note { margin-top: 12px; }
+  .sum { margin-top: 16px; }
+  .sum div { display: flex; justify-content: space-between; gap: 1em; padding: 3px 0; }
+  .sum dd { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sum .total { border-top: 2px solid var(--ink); margin-top: 5px; padding-top: 7px; font-weight: 700; }
+  .sum .total dd { font-weight: 700; }
+  .copy-btn { margin: 16px 0 44px; }
+  .result .slot { margin: 0 calc(var(--pad) * -1); }
+  .discards { padding-top: 22px; }
+  .discards h2 { font-size: 24px; font-weight: 700; line-height: 1.3; font-feature-settings: "palt"; }
+  .discards > p { margin-top: 6px; font-size: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: dense; gap: 22px 10px; margin-top: 22px; }
+  .tile { display: block; width: 100%; background: none; border: 0; text-align: left; cursor: pointer; line-height: 1.35; font-size: 12.5px; }
+  .tile svg { display: block; width: 100%; overflow: visible; margin-bottom: 12px; }
+  .tile .st { transition: transform .28s cubic-bezier(.3, 1.3, .5, 1); }
+  .tile[aria-expanded="true"] .st { transform: none !important; }
+  .tile b { display: block; font-weight: 600; font-feature-settings: "palt"; }
+  .detail { grid-column: 1 / -1; background: var(--paper); padding: 20px; }
+  .actions { display: flex; flex-direction: column; align-items: flex-start; margin-top: 34px; }
 
-  @media (min-width: 700px) {
-    main { padding-top: 64px; }
+  footer { padding: 28px var(--pad) max(28px, env(safe-area-inset-bottom)); font-size: 12px; line-height: 1.8; }
+  footer summary { min-height: 44px; line-height: 44px; cursor: pointer; }
+  footer details p { margin-bottom: 8px; }
+  @media (min-width: 600px) and (max-width: 899px) {
+    :root { --pad: calc((100vw - 520px) / 2); }
+  }
+  @media (min-width: 900px) {
+    :root {
+      --pad: max(40px, calc(env(safe-area-inset-left, 0px) + 12px), calc((100vw - 1080px) / 2));
+      --head: calc(83px + env(safe-area-inset-top, 0px));
+    }
+    .head { padding-top: calc(26px + env(safe-area-inset-top, 0px)); padding-bottom: 18px; }
+    h1 { font-size: 32px; }
+    .head p { font-size: 15px; }
+    .slot { height: 10px; }
+    .home-in { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr); gap: 6vw; padding-bottom: 40px; }
+    .form { margin-top: 22px; }
+    .ready { margin-top: 44px; }
+
+    .stage { --sh: min(calc((var(--vh) - var(--head) - 158px) / 2), 380px); }
+
+    .lead { padding: 14px 0 24px; }
+    .who b { font-size: 28px; }
+    .who, .tally { font-size: 16px; }
+    .sheet { display: grid; grid-template-columns: 46% 1fr; gap: 0 60px; padding: 40px; }
+    .top h2 { font-size: 22px; }
+    .score b { font-size: 96px; }
+    .headline { font-size: 28px; }
+    .body .message { margin-top: 0; font-size: 17px; }
+    .basis { grid-column: 1 / -1; display: grid; grid-template-columns: 1.6fr 1fr; gap: 0 60px; margin-top: 44px; }
+    .sum { margin-top: 0; }
+    .copy-btn { width: 380px; }
+    .tiles { grid-template-columns: repeat(6, 1fr); gap: 30px 18px; margin-top: 26px; }
+    .tile { font-size: 14px; }
+    .detail { display: grid; grid-template-columns: 1fr 1fr; gap: 0 60px; padding: 40px; }
+    .detail .rows { margin-top: 4px; }
+    .actions { flex-direction: row; gap: 32px; }
+    footer { padding-top: 40px; }
+    footer > * { max-width: 720px; }
+  }
+  @media (hover: hover) {
+    .tile:hover .st { transform: none !important; }
   }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: .01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: .01ms !important;
-    }
-    /* 小演出つきのゴースト（.draw／.fx）は、動きを減らす設定でも隠さない。.fx の各パーツは動きを省いて最終状態（止まった姿）で出る */
-    .ghost:not(.keep):not(.plain):not(.draw):not(.fx) { display: none; }
-    /* タロットのめくりと易の爻の積み上げだけは、動きを減らす設定でも必ず見せる（その場で静かに。ゴミ箱へは飛ばさない） */
-    .ghost.draw .draw-card-inner { animation-duration: var(--flip-ms) !important; }
-    .ghost.draw .draw-line { animation-duration: var(--line-ms) !important; }
-    .ghost.draw .draw-coin { display: none; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
   }
-
-  /* ---------- 新聞の運勢欄（2026-12-07）。上の「和紙と墨」の上に重ねる。灰がかった紙に墨1色・角丸なし ---------- */
-  :root {
-    --paper: #efeee9; --paper-hi: #f7f7f3; --ink: #171717; --ink-2: #55554f; --hair: rgba(23, 23, 23, .28);
-    --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
-    --gothic: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Noto Sans JP", sans-serif;
-    --sumi: var(--ink); --kinari: var(--paper); --shu: var(--ink); --hai: var(--ink-2); --line: var(--hair);
-    --wash: rgba(23, 23, 23, .05); --gold-light: var(--paper); --serif: var(--mincho);
-  }
-  body { font-family: var(--mincho); background: var(--paper); color: var(--ink); font-feature-settings: "palt"; }
-  main { max-width: 520px; padding: 24px 16px 12px; padding-top: max(24px, env(safe-area-inset-top)); }
-  .masthead { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 12px; padding-bottom: 8px; border-bottom: 3px solid var(--ink); text-align: left; }
-  .masthead::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; border-bottom: 1px solid var(--ink); }
-  .masthead h1 { margin: 0; padding: 0; font-size: clamp(2.4rem, 11vw, 3.4rem); font-weight: 700; letter-spacing: .02em; line-height: 1; }
-  .today { margin: 0; font: 400 .75rem/1.4 var(--gothic); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
-  .catch { grid-column: 1 / -1; margin: 8px 0 0; font-size: .88rem; }
-  .btn { border-radius: 0; }
-  .btn-main, .btn-save { font-family: var(--gothic); letter-spacing: .12em; background: var(--ink); color: var(--paper); }
-  .btn-sub, .btn-again { font-family: var(--gothic); border: 1px solid var(--ink); }
-  .panel, .stage { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--ink); }
-  .panel-title { font: 700 .95rem var(--gothic); text-align: left; padding-bottom: 8px; border-bottom: 1px solid var(--hair); }
-  .field > label, .field > legend, .req { font-family: var(--gothic); }
-  .field input[type="text"], .birth select, .blood span { border-radius: 0; border-color: var(--ink); }
-  .privacy { text-align: left; }
-  .profile { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; text-align: left; }
-  .profile .btn-sub { grid-column: 2; grid-row: 1; margin: 0; align-self: start; }
-  .profile-meta { grid-column: 1 / -1; }
-  .counter-row { display: flex; justify-content: space-between; font-family: var(--gothic); }
-  .counter-row .counter-trash { margin-top: 0; }
-  .ticker { text-align: center; }
-  .stage { text-align: center; }
-  .trash, .chip, .fx-blood-cell, .fx-kyusei-cell, .fx-cal, .draw-card-back, .draw-card-face { border-radius: 0; }
-  .chip { font-family: var(--gothic); }
-  .chip.kept, .chip.kept.final { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-  .card { margin-top: 24px; padding: 0; border: none; border-top: 1px solid var(--ink); border-radius: 0; background: none; text-align: left; }
-  .adopted { display: inline-block; margin: 12px 0 0; padding: 4px 8px; font: 700 .78rem var(--gothic); color: var(--paper); background: var(--ink); }
-  .adopted span { display: inline; margin: 0 0 0 .6em; font-size: 1em; color: inherit; letter-spacing: .04em; }
-  .genre { margin: 12px 0 0; font-size: clamp(1.6rem, 7.4vw, 2.4rem); line-height: 1.3; letter-spacing: -.01em; }
-  .score { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; padding: 8px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
-  .rank { margin: 0; font: 800 clamp(2.4rem, 11vw, 3.2rem)/1 var(--gothic); color: var(--ink); }
-  .band { margin: 0; font: 400 .78rem/1.5 var(--gothic); color: var(--ink-2); }
-  .owner { margin: 12px 0 0; padding: 0; border: none; font: 700 .82rem/1.6 var(--gothic); }
-  .owner small { display: inline; margin-left: .6em; font-weight: 400; }
-  .summary { margin: 8px 0 0; font-weight: 700; font-size: .92rem; }
-  .message { margin: 16px 0 0; text-indent: 1em; text-align: justify; line-height: 1.8; }
-  .r-rows, .lucky, .basis { text-align: left; }
-  .r-rows { border-top: 1px solid var(--ink); }
-  .r-rows dt, .lucky dt, .basis-title { font-family: var(--gothic); }
-  .lucky { border-top: 1px solid var(--ink); gap: 0; }
-  .lucky div { padding: 8px 0; }
-  .lucky div:nth-child(odd) { padding-right: 12px; border-right: 1px solid var(--hair); }
-  .lucky div:nth-child(even) { padding-left: 12px; }
-  .discards { margin-top: 32px; border-top: 3px solid var(--ink); border-bottom: none; }
-  .discards-head { margin: 8px 0 0; font: 700 .95rem var(--gothic); color: var(--ink); }
-  .discards-note { margin: 4px 0 8px; text-align: left; }
-  .discard-list { grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--ink); border-left: 1px solid var(--hair); }
-  .discard-list li { border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
-  .discard-list li.open { grid-column: 1 / -1; }
-  .d-row { position: relative; flex-direction: column; gap: 4px; padding: 8px 20px 8px 8px; border-radius: 0; }
-  .d-row::after { position: absolute; top: 8px; right: 6px; font-size: .7em; }
-  .discard-list .what { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .discard-list .no { order: 2; width: auto; text-align: left; font-family: var(--gothic); }
-  .d-detail { margin: 0 8px 8px; }
-  .btn-copy { color: var(--ink); background: none; border: 2px solid var(--ink); font-family: var(--gothic); }
-  .btn-copy.done { color: var(--ink-2); background: none; }
-  footer { max-width: 520px; border-top: 3px solid var(--ink); font-family: var(--gothic); }
-  /* 見直し（ui係）：題字下の線を減らす・結果が出たら実行中の欄を下げる・重複の行を隠す・文字を少し大きく */
-  .masthead + .panel { border-top: none; margin-top: 16px; }
-  .panel-title { border-bottom: none; padding-bottom: 0; }
-  #stage:has(~ #result:not([hidden])) { display: none; }
-  .owner small { display: none; }
-  .discard-list { font-size: .85rem; }
-  .r-notes { font-size: .78rem; }
-  .basis { font-size: .8rem; }
-  @media (min-width: 760px) {
-    main, footer { max-width: 760px; }
-    #profileForm { max-width: 520px; }
-    .cols { display: grid; grid-template-columns: 1fr 1fr; }
-    .cols > .col + .col { margin-left: 24px; padding-left: 24px; border-left: 1px solid var(--hair); }
-    .discard-list { grid-template-columns: repeat(3, 1fr); }
-  }
+  .ring { fill: none; stroke: var(--mute); } .today { stroke: var(--ground); }
 </style>
 </head>
 <body>
+<header class="head">
+  <h1>絶対幸運</h1>
+  <p id="today"></p>
+</header>
 <main>
-  <header class="masthead">
-    <h1>絶対幸運</h1>
-    <p class="today" id="today"></p>
-    <p class="catch">悪い結果は、なかったことにします。</p>
-  </header>
-
-  <form class="panel" id="profileForm" hidden novalidate autocomplete="off">
-    <h2 class="panel-title">あなたについて</h2>
-    <div class="field">
-      <label for="pName">名前<span class="req">必須</span></label>
-      <input type="text" id="pName" name="name" maxlength="30" placeholder="例：幸運 花子" required>
+  <section class="home" id="home">
+    <div class="slot"></div>
+    <div class="home-in">
+      <p class="copy" id="copyLine"><span class="sr">悪い結果は、なかったことにします。</span></p>
+      <form class="form" id="profileForm" hidden novalidate autocomplete="off">
+        <div class="field">
+          <label class="label" for="pName">名前</label>
+          <p class="err" id="eName" role="alert" hidden></p>
+          <input type="text" id="pName" name="name" maxlength="30" placeholder="例：幸運 花子" aria-describedby="eName" required>
+        </div>
+        <div class="field" role="group" aria-labelledby="lBirth">
+          <p class="label" id="lBirth">生年月日</p>
+          <p class="err" id="eBirth" role="alert" hidden></p>
+          <div class="birth">
+            <select id="pBirthY" aria-label="生まれた年" aria-describedby="eBirth"><option value="">年</option></select>
+            <select id="pBirthM" aria-label="生まれた月" aria-describedby="eBirth"><option value="">月</option></select>
+            <select id="pBirthD" aria-label="生まれた日" aria-describedby="eBirth"><option value="">日</option></select>
+          </div>
+        </div>
+        <div class="field" role="radiogroup" aria-labelledby="lBlood">
+          <p class="label" id="lBlood">血液型</p>
+          <p class="err" id="eBlood" role="alert" hidden></p>
+          <div class="blood">
+            <label><input type="radio" name="blood" value="A" aria-describedby="eBlood"><span>A</span></label>
+            <label><input type="radio" name="blood" value="B"><span>B</span></label>
+            <label><input type="radio" name="blood" value="O"><span>O</span></label>
+            <label><input type="radio" name="blood" value="AB"><span>AB</span></label>
+          </div>
+        </div>
+        <button type="submit" class="btn">占う</button>
+        <button type="button" class="link" id="cancelEdit" hidden>やめる</button>
+        <p class="privacy">入力した内容はこの端末にだけ保存し、外へは送りません。</p>
+      </form>
+      <div class="ready" id="profileView" hidden>
+        <p class="who"><b id="vName"></b>さん</p>
+        <p class="who-sub" id="vMeta"></p>
+        <button type="button" class="btn" id="start">占う</button>
+        <button type="button" class="link" id="editProfile">変更</button>
+      </div>
     </div>
-    <fieldset class="field">
-      <legend>生年月日<span class="req">必須</span></legend>
-      <div class="birth">
-        <select id="pBirthY" aria-label="生まれた年"><option value="">年</option></select>
-        <select id="pBirthM" aria-label="生まれた月"><option value="">月</option></select>
-        <select id="pBirthD" aria-label="生まれた日"><option value="">日</option></select>
-      </div>
-    </fieldset>
-    <fieldset class="field">
-      <legend>血液型<span class="req">必須</span></legend>
-      <div class="blood">
-        <label><input type="radio" name="blood" value="A" required><span>A</span></label>
-        <label><input type="radio" name="blood" value="B"><span>B</span></label>
-        <label><input type="radio" name="blood" value="O"><span>O</span></label>
-        <label><input type="radio" name="blood" value="AB"><span>AB</span></label>
-      </div>
-    </fieldset>
-    <p class="form-error" id="formError" role="alert" hidden></p>
-    <button type="submit" class="btn btn-save">次へ</button>
-    <button type="button" class="btn btn-sub btn-cancel" id="cancelEdit" hidden>キャンセル</button>
-    <p class="privacy">入力した内容はこの端末にだけ保存し、外へは送りません。</p>
-  </form>
-
-  <section class="panel profile" id="profileView" hidden aria-label="あなたのプロフィール">
-    <p class="profile-name"><span id="vName"></span><small>さん</small></p>
-    <p class="profile-meta" id="vMeta"></p>
-    <p class="profile-meta sub" id="vSub"></p>
-    <button type="button" class="btn btn-sub" id="editProfile">変更</button>
   </section>
 
-  <button type="button" class="btn btn-main" id="start" hidden>今日の絶対幸運を占う</button>
-
-  <section class="stage" id="stage" hidden aria-label="占い実行中">
-    <div class="counter-row">
-      <div class="counter-run" id="counterRun">占っています 0/0</div>
-      <div class="counter-trash" id="counterTrash"></div>
-    </div>
-    <div class="ticker" id="ticker" aria-hidden="true"></div>
-    <div class="trash" id="trash" aria-hidden="true">破棄</div>
-    <div class="chips" id="chips" aria-hidden="true"></div>
-    <button type="button" class="btn btn-sub btn-skip" id="skip">結果だけ見る</button>
+  <section class="stage" id="stage" hidden tabindex="-1" aria-label="占いの実行">
+    <p class="count"><span>占っています</span><span id="counterRun"></span></p>
+    <div class="seats" id="seats" aria-hidden="true"><div class="seat"></div><div class="seat"></div></div>
+    <div class="slot"></div>
+    <div class="bins" id="bins" aria-hidden="true"><div class="bin"></div><div class="bin"></div></div>
+    <button type="button" class="link skip" id="skip">結果だけ見る</button>
   </section>
 
-  <section id="result" hidden aria-live="polite">
-    <article class="card">
-      <p class="adopted">採用した占い<span id="rFortune"></span></p>
-      <p class="genre" id="rGenre"></p>
-      <div class="score"><div class="rank" id="rRank"></div><p class="band" id="rBand"></p></div>
-      <p class="owner"><span id="rOwner"></span><small id="rOwnerSub"></small></p>
-      <p class="summary">本日の<b id="rTotal"></b>種の占いのうち、<b id="rDiscarded"></b>種の結果を破棄しました。</p>
-      <div class="cols">
-        <div class="col">
-          <p class="message" id="rMessage"></p>
-          <dl class="r-rows" id="rRows"></dl>
-        </div>
-        <div class="col">
-          <dl class="lucky">
-            <div><dt>ラッキーアイテム</dt><dd id="rItem"></dd></div>
-            <div><dt>ラッキーカラー</dt><dd id="rColor"></dd></div>
-            <div><dt>ラッキータイム</dt><dd id="rTime"></dd></div>
-            <div><dt>ラッキーナンバー</dt><dd id="rNumber"></dd></div>
-          </dl>
-          <p class="r-notes" id="rNotes" hidden></p>
-          <div class="basis" id="rBasis"></div>
-        </div>
+  <section class="result" id="result" hidden>
+    <div class="lead" id="lead" tabindex="-1">
+      <p class="who"><b id="rOwner"></b>さん</p>
+      <p class="tally">本日の<span id="rTotal"></span>種の占いのうち、<span id="rDiscarded"></span>種の結果を破棄しました。</p>
+    </div>
+    <article class="sheet" id="sheet">
+      <div class="top">
+        <h2 id="rFortune"></h2>
+        <p class="score"><b id="rRank"></b>点<span id="rBand"></span></p>
+        <p class="headline" id="rGenre"></p>
+        <div class="figure" id="rFigure" aria-hidden="true"></div>
       </div>
+      <div class="body">
+        <p class="message" id="rMessage"></p>
+        <dl class="rows" id="rRows"></dl>
+        <dl class="rows lucky">
+          <div><dt>ラッキーアイテム</dt><dd id="rItem"></dd></div>
+          <div><dt>ラッキーカラー</dt><dd><span class="swatch" id="rColor"></span></dd></div>
+          <div><dt>ラッキータイム</dt><dd id="rTime"></dd></div>
+          <div><dt>ラッキーナンバー</dt><dd id="rNumber"></dd></div>
+        </dl>
+        <p class="owner-sub"><span id="rOwnerLine"></span><br><span id="rOwnerSub"></span></p>
+      </div>
+      <div class="basis" id="rBasis"></div>
     </article>
+    <button type="button" class="btn copy-btn" id="copy">結果をコピー</button>
+    <div class="slot"></div>
     <section class="discards" id="discards">
-      <h2 class="discards-head">破棄した<span id="dCount"></span>種</h2>
-      <p class="discards-note">点数の高い順。押すと結果と根拠が開きます。これらの結果は、なかったことになりました。</p>
-      <ol class="discard-list" id="dList"></ol>
+      <h2>破棄した<span id="dCount"></span>種</h2>
+      <p>これらの結果は、なかったことになりました。<br>押すと、元に戻して読めます。</p>
+      <div class="tiles" id="dList"></div>
     </section>
     <div class="actions">
-      <button type="button" class="btn btn-copy" id="copy">結果をコピー</button>
-      <button type="button" class="btn btn-again" id="again">もう一度占う <small>（今日は同じ結果です）</small></button>
+      <button type="button" class="link" id="again">もう一度占う（今日は同じ結果です）</button>
+      <button type="button" class="link" id="editResult">名前や生年月日を変える</button>
     </div>
   </section>
 </main>
 <footer>
-  <p>毎日13種の占いをすべて行い、運勢スコアがいちばん高い1つだけを表示します。運勢スコアはこのアプリ独自の目安です。入力した内容は端末にだけ保存し、外へは送りません。占いの結果は娯楽としてお楽しみください。</p>
+  <p>毎日13種の占いをすべて行い、運勢スコアがいちばん高い1つだけを表示します。運勢スコアは100点満点で、このアプリ独自の目安です。占いの結果は娯楽としてお楽しみください。<span class="foot-privacy">入力した内容は端末にだけ保存し、外へは送りません。</span></p>
   <details>
     <summary>計算の近似について</summary>
     <p>九星気学・四柱推命：年の切り替わり（立春）は2月4日で近似しています。四柱推命は年柱と日柱だけで、月柱・時柱は扱いません。</p>
@@ -1032,6 +360,7 @@
     <p>六曜・吉日：個人の運勢ではなく、全員に共通する今日の日柄です。六曜は旧暦の月日、吉日・凶日は日の干支・節月・旧暦の対応表による一般的な方式です。</p>
   </details>
 </footer>
+<svg class="defs" id="defs" width="0" height="0" aria-hidden="true"></svg>
 
 <script>
 (function () {
@@ -3030,27 +2359,253 @@
   if (typeof document === 'undefined') return;
 
   // ---------- 画面 ----------
+  // 画面の決まり：黒い線（.slot）が裁断機の口。線の上にあるのが残った紙、下にあるのが裁断された紙
   var $ = function (id) { return document.getElementById(id); };
-  var startBtn = $('start');
-  var stage = $('stage');
-  var resultEl = $('result');
-  var counterRun = $('counterRun');
-  var counterTrash = $('counterTrash');
-  var ticker = $('ticker');
-  var trash = $('trash');
-  var chipsEl = $('chips');
-  var skipBtn = $('skip');
-  var copyBtn = $('copy');
-  var againBtn = $('again');
-  var profileForm = $('profileForm');
-  var profileView = $('profileView');
-  var formError = $('formError');
-  var editBtn = $('editProfile');
-  var cancelBtn = $('cancelEdit');
-
+  var home = $('home'), stage = $('stage'), resultEl = $('result'), sheetEl = $('sheet');
+  var profileForm = $('profileForm'), profileView = $('profileView');
+  var startBtn = $('start'), cancelBtn = $('cancelEdit'), copyBtn = $('copy');
   var running = false;
   var current = null;
   var profile = null;
+  var back = home; // 入力欄で「やめる」を押したときの戻り先
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  // ---------- 13種の図 ----------
+  // 200×200。計算済みの結果だけから描く。t は描きかけの度合い（0〜1、1で完成）
+  function txt(x, y, size, s, cls, anchor) {
+    return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" text-anchor="' + (anchor || 'middle') + '" class="' + (/\bn\b/.test(cls) ? '' : 't ') + (cls || 'k') + '">' + s + '</text>';
+  }
+  function box(x, y, w, h, cls) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" class="' + cls + '"/>';
+  }
+  function polar(r, deg) {
+    var a = (deg - 90) * Math.PI / 180;
+    return (100 + r * Math.cos(a)).toFixed(2) + ' ' + (100 + r * Math.sin(a)).toFixed(2);
+  }
+  function at(list, t) {
+    return list[Math.min(list.length - 1, Math.floor(t * list.length))];
+  }
+
+  var SIGN_PATHS = [
+    'M50 90V42C50 14 20 10 17 33C16 43 22 50 31 48M50 42C50 14 80 10 83 33C84 43 78 50 69 48',
+    'M18 12C24 34 38 40 50 40C62 40 76 34 82 12M50 40A24 24 0 1 0 50.01 40',
+    'M18 13C38 24 62 24 82 13M18 87C38 76 62 76 82 87M36 21V79M64 21V79',
+    'M18 40A13 13 0 1 0 44 40A13 13 0 1 0 18 40C20 18 62 10 86 28M82 60A13 13 0 1 0 56 60A13 13 0 1 0 82 60C80 82 38 90 14 72',
+    'M42 60A13 13 0 1 0 16 60A13 13 0 1 0 42 60C42 46 28 40 28 28C28 6 70 6 70 28C70 44 54 60 54 74C54 90 78 92 82 76',
+    'M10 20C20 18 24 24 24 34V80M24 36C25 18 45 18 45 36V80M45 36C46 18 66 18 66 36V70C66 84 74 90 87 88M66 48C78 30 96 44 84 62C78 72 66 82 52 89',
+    'M12 86H88M12 66H38C18 48 26 18 50 18C74 18 82 48 62 66H88',
+    'M10 20C20 18 24 24 24 34V80M24 36C25 18 45 18 45 36V80M45 36C46 18 66 18 66 36V68C66 82 74 85 88 84M78 71L91 84L78 97',
+    'M16 86L84 16M50 16H84V50M26 48L54 76',
+    'M10 20C24 18 30 28 30 44V72M30 42C32 18 56 18 56 42V68C56 84 46 92 34 88M56 66C58 48 86 46 86 66C86 84 60 84 56 66',
+    'M10 46L26 30L42 46L58 30L74 46L90 30M10 76L26 60L42 76L58 60L74 76L90 60',
+    'M22 10C44 34 44 66 22 90M78 10C56 34 56 66 78 90M14 50H86'
+  ];
+  var ROMAN = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'];
+
+  var FIGURES = {
+    // 12星座の記号が切り替わり、本人の星座で止まる
+    zodiac: function (res, r, v, t) {
+      var i = t < 1 ? (v.stopIndex + 1 + Math.floor(t * 12)) % 12 : v.stopIndex;
+      return '<path class="ln" stroke-width="10" transform="translate(10 10) scale(1.8)" d="' + SIGN_PATHS[i] + '"/>';
+    },
+    // A・B・O・AB が順に出て、本人の型で止まる
+    blood: function (res, r, v, t) {
+      var b = v.types[at(v.sequence, t)];
+      return b === 'AB' ? txt(103, 147, 130, b, 'k n') : txt(100, 182, 232, b, 'k n');
+    },
+    // 裏向きのカードがめくれる
+    tarot: function (res, r, v, t) {
+      var lead = ANIM.TAROT_LEAD_MS / drawRevealMsFor('tarot');
+      var turn = t <= lead ? 0 : (t - lead) / (1 - lead);
+      var w = Math.abs(Math.cos(Math.PI * turn));
+      var open = '<g transform="translate(100 100) scale(' + w.toFixed(3) + ' 1) translate(-100 -100)">';
+      if (turn < .5) return open + box(40, 0, 120, 200, 'k') + box(50, 10, 100, 180, 'w') + box(56, 16, 88, 168, 'k') + '</g>';
+      var chars = res.data.card.split(''), s = [0, 60, 50, 38, 30, 27, 23][chars.length] || 21;
+      var face = box(40, 0, 120, 200, 'k') + box(50, 10, 100, 180, 'w') + txt(100, 40, 22, ROMAN[res.data.index], 'k n');
+      var top = 116 - chars.length * s * 1.08 / 2;
+      chars.forEach(function (c, i) { face += txt(100, (top + s * .9 + i * s * 1.08).toFixed(1), s, c); });
+      return open + '<g' + (v.reversed ? ' transform="rotate(180 100 100)"' : '') + '>' + face + '</g></g>';
+    },
+    // 今日の日盤。九星が飛泊の順に収まる
+    kyusei: function (res, r, v, t) {
+      return v.cells.map(function (c, i) {
+        if (t * 9 < c.order) return '';
+        var x = i % 3 * 67, y = Math.floor(i / 3) * 67, mine = c.star === res.data.number;
+        return box(x, y, 66, 66, mine ? 'k' : c.center ? 'g' : 'm') + txt(x + 33, y + 47.5, 40, c.label, mine ? 'w' : 'k');
+      }).join('');
+    },
+    // 年柱・日柱と、今日の干支
+    shichu: function (res, r, v, t) {
+      return [res.data.todayPillar, res.data.dayPillar, res.data.yearPillar].map(function (name, i) {
+        var order = i === 2 ? 0 : i === 1 ? 2 : 4, today = i === 0;
+        var o = box(i * 67, 0, 66, 200, today ? 'g' : 'k');
+        name.split('').forEach(function (c, j) {
+          if (t * 6 >= order + j) o += txt(i * 67 + 33, 84 + j * 72, 52, c, today ? 'k' : 'w');
+        });
+        return o;
+      }).join('');
+    },
+    // パーソナルイヤー → マンス → デイと数が移る
+    numerology: function (res, r, v, t) {
+      var n = String(at([res.data.personalYear, res.data.personalMonth, res.data.personalDay], t));
+      return n.length > 1 ? txt(96, 170, 196, n, 'k n') : txt(100, 182, 232, n, 'k n');
+    },
+    // 十二支の輪。本人の干支から今日の十二支まで回り、2つを結ぶ
+    eto: function (res, r, v, t) {
+      var mine = BRANCHES.indexOf(res.data.eto), turn = (v.stopIndex - mine + 12) % 12;
+      var now = (mine + Math.floor(t * turn)) % 12, o = '';
+      if (now !== mine) o += '<path class="ln" stroke-width="9" d="M' + polar(82, mine * 30) + 'L' + polar(82, now * 30) + '"/>';
+      for (var i = 0; i < 12; i++) {
+        var p = polar(82, i * 30).split(' '), on = i === mine || i === now;
+        if (on) o += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="18" class="' + (i === mine ? 'k' : 'g') + '"/>';
+        o += txt(p[0], (Number(p[1]) + (on ? 8 : 7)).toFixed(1), on ? 23 : 20, BRANCHES[i], i === mine ? 'w' : 'k');
+      }
+      return o;
+    },
+    // 1年の輪。今日から次の誕生日までの日数
+    birthday: function (res, r, v, t) {
+      var today = parseBirth(r.date), from = (dayNumber(today.y, today.m, today.d) - dayNumber(today.y, 1, 1)) / 365 * 360;
+      var span = Math.min(359.9, res.data.daysLeft / 365 * 360 * t);
+      return '<circle cx="100" cy="100" r="85" fill="none" stroke-width="30" class="ring"/>' +
+        (span > 0 ? '<path class="ln" stroke-width="30" d="M' + polar(85, from) + 'A85 85 0 ' + (span > 180 ? 1 : 0) + ' 1 ' + polar(85, from + span) + '"/>' : '') +
+        txt(100, 96, 38, v.birthMonth + '月') + txt(100, 136, 38, v.birthDay + '日');
+    },
+    // 爻が下から積み上がる
+    iching: function (res, r, v, t) {
+      return res.data.lines.map(function (n, i) {
+        if (t * 6 < i + (t < 1 ? 1 : 0)) return '';
+        var y = 175 - i * 35, c = n === 6 || n === 9 ? 'g' : 'k';
+        return n % 2 ? box(0, y, 200, 25, c) : box(0, y, 87, 25, c) + box(113, y, 87, 25, c);
+      }).join('');
+    },
+    // 八方位。今日の吉方位が黒
+    fusui: function (res, r, v, t) {
+      return v.dirs.map(function (d, i) {
+        var on = t < 1 ? Math.floor(t * 16) % 8 === i : d.lucky;
+        var p = polar(68, d.angle).split(' ');
+        return '<path class="' + (on ? 'k' : 'm') + '" d="M' + polar(100, d.angle - 21.8) + 'A100 100 0 0 1 ' + polar(100, d.angle + 21.8) + 'L' + polar(34, d.angle + 20.5) + 'A34 34 0 0 0 ' + polar(34, d.angle - 20.5) + 'Z"/>' +
+          (i % 2 ? '' : txt(p[0], (Number(p[1]) + 10).toFixed(1), 27, d.dir, on ? 'w' : 'k'));
+      }).join('');
+    },
+    // 細い月から今日の月まで満ち欠けが進む
+    moon: function (res, r, v, t) {
+      var m = at(v.frames, t), R = 80, rx = m.ellipse / 100 * R;
+      return box(0, 0, 200, 200, 'k') + '<circle cx="100" cy="100" r="80" class="d"/>' +
+        '<path class="w" d="M100 20A80 80 0 0 ' + (m.waxing ? 1 : 0) + ' 100 180A' + rx + ' 80 0 0 ' + (m.gibbous === m.waxing ? 1 : 0) + ' 100 20Z"/>';
+    },
+    // 27宿の輪。長い印が本人の宿と今日の宿、中央が今日の宿
+    shukuyo: function (res, r, v, t) {
+      var o = '';
+      for (var k = 0; k < v.count && k <= t * v.count; k++) {
+        var mine = k === v.natalIndex, today = k === v.todayIndex, a = k * 360 / v.count;
+        o += '<path stroke-width="' + (mine || today ? 13 : 8) + '" class="' + (mine ? 'ln' : today ? 'ln today' : 'ring') + '" d="M' + polar(mine || today ? 68 : 81, a) + 'L' + polar(100, a) + '"/>';
+      }
+      return o + (t < 1 ? '' : txt(100, 132, 90, v.mark));
+    },
+    // 暦の1枚
+    rokuyo: function (res, r, v, t) {
+      return box(18, 0, 164, 200, 'k') + box(28, 46, 144, 144, 'w') + txt(100, 34, 26, v.month + '月', 'w') +
+        txt(100, 134, 94, t < .5 ? '' : v.day, 'k n') + (t < .8 ? '' : txt(100, 177, 30, v.rokuyo));
+    }
+  };
+
+  function figure(res, r, t) {
+    return FIGURES[res.id](res, r, stepVisual(res, r), t);
+  }
+
+  function svg(w, h, body) {
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + body + '</svg>';
+  }
+
+  // ---------- 紙と裁断 ----------
+  var PW = 210, PH = 297; // A4の縦
+
+  // 行を分けてよい切れ目：・／：、。の後と（「の前
+  function phrases(s) {
+    return s.replace(/[・／：、。]|投げて/g, '$&\n').replace(/[（「]/g, '\n$&').split('\n').filter(Boolean);
+  }
+  // SVG の文字は自動で折り返さないので、切れ目で行に分ける
+  function width(s) {
+    return s.split('').reduce(function (w, c) { return w + (/[ -~]/.test(c) ? .58 : /[・：／（）「」、。]/.test(c) ? .55 : 1); }, 0);
+  }
+  function wrap(s, em, max) {
+    var lines = [], line = '';
+    phrases(s).forEach(function (part) {
+      if (line && width(line + part) > em) { lines.push(line); line = ''; }
+      line += part;
+      while (width(line) > em) {
+        var n = line.length;
+        while (width(line.slice(0, n)) > em) n--;
+        lines.push(line.slice(0, n));
+        line = line.slice(n);
+      }
+    });
+    if (line) lines.push(line);
+    if (lines.length > max) {
+      lines.length = max;
+      lines[max - 1] = lines[max - 1].replace(/[・／：、]$/, '') + '…';
+    }
+    return lines;
+  }
+
+  // 1種の結果が載った紙。タロットと易は、引き終わる（open）まで結果を伏せる
+  function paper(res, r, t, open) {
+    var draw = drawVisual(res);
+    var note = open ? (res.summary.length > 18 ? res.headline : res.summary) : draw.caption;
+    return box(0, 0, PW, PH, 'w') + txt(16, 36, 18, res.name, 'k', 'start') +
+      (open ? txt(195, 42, 40, res.score, 'k n', 'end') : '') +
+      wrap(note, 11.1, 2).map(function (line, i) { return '<text class="t thin k" x="16" y="' + (64 + i * 21) + '" font-size="16">' + line + '</text>'; }).join('') +
+      '<g transform="translate(16 103) scale(.89)">' + figure(res, r, t) + '</g>';
+  }
+
+  // 紙（幅w）を n 本の帯に切り、帯ごとに上下へずらした姿
+  var clips = {};
+  function shred(id, body, w, n, amp) {
+    var s = w / n, key = 'c' + w + '-' + n, rng = mulberry32(hashSeed(id)), out = '<defs><g id="' + id + '">' + body + '</g></defs>';
+    if (!clips[key]) {
+      var defs = '';
+      for (var k = 0; k < n; k++) defs += '<clipPath id="' + key + '-' + k + '"><rect x="' + (k * s).toFixed(2) + '" y="-400" width="' + (s * .9).toFixed(2) + '" height="1200"/></clipPath>';
+      $('defs').insertAdjacentHTML('beforeend', defs);
+      clips[key] = true;
+    }
+    for (var i = 0; i < n; i++) {
+      out += '<g class="st" clip-path="url(#' + key + '-' + i + ')" style="transform:translateY(' + ((rng() * 2 - 1) * amp).toFixed(1) + 'px)"><use href="#' + id + '"/></g>';
+    }
+    return out;
+  }
+
+  // 「悪い結果は、」だけが裁断されて口から垂れている
+  $('copyLine').insertAdjacentHTML('beforeend', svg(350, 182,
+    shred('copyPaper', box(0, -60, 350, 170, 'w') + '<text class="t k" x="9" y="86" font-size="61" textLength="336">悪い結果は、</text>', 350, 35, 9) +
+    '<text class="t k" x="0" y="172" font-size="34" textLength="350">なかったことにします。</text>'));
+
+  if (!reducedMotion()) {
+    Array.prototype.forEach.call(document.querySelectorAll('#copyLine .st'), function (strip, k) {
+      strip.animate([{ transform: 'translateY(-150px)' }, {}], { duration: 620 + k * 53 % 260, easing: 'cubic-bezier(.2,.8,.25,1)' });
+    });
+  }
+
+  // ---------- 地の色 ----------
+  // 結果が出ると、地の色はその人の今日のラッキーカラーになる（どの色の上でも黒い文字が読める明るさに合わせてある）
+  var GROUND = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
+  var COLOR_CODES = {
+    '黄金色': '#E8C13A', '朱色': '#FF7F50', '紅白': '#F4625F', '山吹色': '#FFB52B', '藤色': '#C6B8EE', '若草色': '#BCD84C', '瑠璃色': '#6FA0F2',
+    '桜色': '#F9B2C5', '真珠色': '#B9C5D3', '茜色': '#E86C6F', '抹茶色': '#B4C774', '空色': '#8CCBEA', '琥珀色': '#EBA54A'
+  };
+  function setGround(code) {
+    document.documentElement.style.setProperty('--ground', code);
+    document.querySelector('meta[name="theme-color"]').content = code;
+  }
 
   // ---------- プロフィール ----------
   function loadProfile() {
@@ -3069,17 +2624,23 @@
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch (e) { /* noop */ }
   }
 
-  function showProfileView() {
-    var p = derivePerson(profile);
-    $('vName').textContent = p.name;
-    $('vMeta').textContent = p.zodiac + '・' + p.blood + '型・干支 ' + p.eto + '（' + p.etoYomi + '）';
-    $('vSub').textContent = ownerSubLine(p);
-    profileForm.hidden = true;
-    profileView.hidden = false;
-    startBtn.hidden = false;
+  function show(view) {
+    home.hidden = view !== home;
+    stage.hidden = view !== stage;
+    resultEl.hidden = view !== resultEl;
+    if (view !== resultEl) setGround(GROUND);
+    window.scrollTo(0, 0);
   }
 
-  // ---------- 生年月日の入力（年・月・日の3つの選択。検証は validateProfile に任せる） ----------
+  function showReady() {
+    var b = parseBirth(profile.birth);
+    $('vName').textContent = profile.name;
+    $('vMeta').textContent = b.y + '年' + b.m + '月' + b.d + '日生まれ、' + profile.blood + '型';
+    profileForm.hidden = true;
+    profileView.hidden = false;
+    show(home);
+  }
+
   var birthY = $('pBirthY'), birthM = $('pBirthM'), birthD = $('pBirthD');
   var birthSelects = [birthY, birthM, birthD];
 
@@ -3089,9 +2650,8 @@
 
   (function fillBirthSelects() {
     var add = function (sel, value, label) {
-      var o = document.createElement('option');
+      var o = el('option', '', label);
       o.value = value;
-      o.textContent = label;
       sel.appendChild(o);
     };
     for (var y = new Date().getFullYear(); y >= 1900; y--) add(birthY, String(y), y + '年');
@@ -3106,29 +2666,40 @@
     return birthY.value + '-' + birthM.value + '-' + birthD.value;
   }
 
-  function setBirthSelects(key) {
-    var b = parseBirth(key);
+  // エラーは該当する欄の見出しの所に出す
+  var ERROR_AT = [['名前', 'eName', 'pName'], ['生年月日', 'eBirth', 'pBirthY'], ['血液型', 'eBlood', null]];
+  function showErrors(errors) {
+    var first = null;
+    ERROR_AT.forEach(function (a) {
+      var msg = errors.filter(function (e) { return e.indexOf(a[0]) === 0; }).join('');
+      $(a[1]).textContent = msg;
+      $(a[1]).hidden = !msg;
+      $(a[1]).parentNode.classList.toggle('bad', !!msg);
+      if (msg && !first) first = a[2] ? $(a[2]) : profileForm.elements.blood[0];
+    });
+    if (first) first.focus();
+  }
+
+  function showForm(from) {
+    back = from === resultEl ? resultEl : home;
+    var src = profile || {}, b = parseBirth(src.birth);
+    $('pName').value = src.name || '';
     birthY.value = b ? String(b.y) : '';
     birthM.value = b ? String(b.m).padStart(2, '0') : '';
     birthD.value = b ? String(b.d).padStart(2, '0') : '';
     markEmpty();
-  }
-
-  function showProfileForm() {
-    var src = profile || {};
-    $('pName').value = src.name || '';
-    setBirthSelects(src.birth || '');
-    var radios = profileForm.querySelectorAll('input[name="blood"]');
-    for (var i = 0; i < radios.length; i++) {
-      radios[i].checked = radios[i].value === src.blood;
-    }
-    formError.hidden = true;
+    Array.prototype.forEach.call(profileForm.elements.blood, function (radio) { radio.checked = radio.value === src.blood; });
+    showErrors([]);
     cancelBtn.hidden = !profile;
     profileView.hidden = true;
-    startBtn.hidden = true;
-    stage.hidden = true;
-    resultEl.hidden = true;
     profileForm.hidden = false;
+    show(home);
+  }
+
+  function cancelForm() {
+    var toResult = back === resultEl;
+    if (toResult) { show(resultEl); setGround(COLOR_CODES[current.color] || GROUND); } else showReady();
+    $(toResult ? 'editResult' : 'editProfile').focus(); // 押した場所へ戻す
   }
 
   function submitProfile(e) {
@@ -3141,418 +2712,150 @@
       birth: birthFromSelects(),
       blood: checked ? checked.value : ''
     }, dateKey(new Date()));
-    if (!v.ok) {
-      formError.textContent = v.errors.join(' ');
-      formError.hidden = false;
-      return;
-    }
+    showErrors(v.errors);
+    if (!v.ok) return;
     profile = v.profile;
-    current = null;
     saveProfile(profile);
-    showProfileView();
-    startBtn.focus();
+    start();
   }
 
-  (function showToday() {
+  function showToday() {
     var d = new Date();
-    var w = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
-    $('today').textContent = d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + w + '）';
-  })();
-
-  function reducedMotion() {
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    $('today').textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日（' + '日月火水木金土'.charAt(d.getDay()) + '）';
   }
 
-  function restartAnimation(el, cls) {
-    el.classList.remove(cls);
-    void el.offsetWidth;
-    el.classList.add(cls);
+  // ---------- 占いの実行 ----------
+  // 席は2つ。残っている1枚の隣に次の1枚が来る。点の低い方が裁断機へ降り、空いた所へ次の紙が続いて入る
+  var FEED_MS = 340;
+  var FEED = 'cubic-bezier(.45,.05,.35,1)';
+  var FALL = 'cubic-bezier(.5,0,.9,.55)';
+  var skipRun = null;
+
+  function slide(node, from, to, ms, easing, done) {
+    var anim = node.animate([{ transform: 'translateY(' + from + ')' }, { transform: 'translateY(' + to + ')' }], { duration: ms, easing: easing, fill: 'both' });
+    anim.onfinish = function () { if (done) done(); else anim.cancel(); };
   }
 
-  function el(tag, cls, text) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  }
+  function runShow(r, done) {
+    var seats = $('seats').children, bins = $('bins').children, reduce = reducedMotion();
+    var timers = [], ended = false, i = 0, best = -1, bestSeat = 1, loser = null;
+    [seats[0], seats[1], bins[0], bins[1]].forEach(function (n) { n.textContent = ''; });
 
-  function spawnGhost(text, keep) {
-    var g = el('div', keep ? 'ghost keep' : 'ghost', text);
-    if (!keep) g.appendChild(el('span', 'x', '×'));
-    ticker.appendChild(g);
-    return g;
-  }
+    function later(ms, f) { timers.push(setTimeout(f, ms)); }
 
-  // タロットと易のゴースト：裏向きのカードがめくれる／爻が下から積み上がる。
-  // 表示文は drawRevealMsFor() まで「引いています…」、そのあと「占い名：結果要約」に切り替わる（CSS のみで進む）
-  function spawnDrawGhost(res, keep) {
-    var v = drawVisual(res);
-    var g = el('div', keep ? 'ghost keep draw' : 'ghost draw');
-    g.style.setProperty('--draw-ms', drawRevealMsFor(res.id) + 'ms');
-    if (v.kind === 'tarot') {
-      g.style.setProperty('--flip-delay', ANIM.TAROT_LEAD_MS + 'ms');
-      g.style.setProperty('--flip-ms', ANIM.TAROT_FLIP_MS + 'ms');
-      var card = el('span', 'draw-card');
-      var inner = el('span', 'draw-card-inner');
-      inner.appendChild(el('span', 'draw-card-back'));
-      inner.appendChild(el('span', 'draw-card-face', v.card));
-      card.appendChild(inner);
-      g.appendChild(card);
-    } else {
-      g.style.setProperty('--line-ms', ANIM.ICHING_LINE_MS + 'ms');
-      var hex = el('span', 'draw-hex');
-      v.lines.forEach(function (yang, k) {
-        var line = el('span', yang ? 'draw-line' : 'draw-line yin');
-        line.style.animationDelay = ANIM.ICHING_LINE_MS * k + 'ms';
-        hex.appendChild(line);
-      });
-      hex.appendChild(el('span', 'draw-coin'));
-      g.appendChild(hex);
-    }
-    var text = el('span', 'draw-text');
-    text.appendChild(el('span', 'draw-caption', v.caption));
-    var result = el('span', 'draw-result', chipText(res));
-    if (!keep) result.appendChild(el('span', 'x', '×'));
-    text.appendChild(result);
-    g.appendChild(text);
-    ticker.appendChild(g);
-    return g;
-  }
-
-  // ---------- 残り11種の小演出（stepVisual() の値を小さなビジュアルにする。進行は CSS のみ） ----------
-  // 記号や文字が速く切り替わり、最後の1つで止まるリール
-  function fxReel(items) {
-    var reel = el('span', 'fx-reel');
-    var strip = el('span', 'fx-reel-strip');
-    var jumps = Math.max(1, items.length - 1);
-    strip.style.setProperty('--fx-n', String(items.length - 1));
-    strip.style.animationTimingFunction = 'steps(' + jumps + ', end)';
-    items.forEach(function (s) { strip.appendChild(el('span', 'fx-reel-item', s)); });
-    reel.appendChild(strip);
-    return reel;
-  }
-
-  // カレンダーの1ページ（上の帯に月、下に日）
-  function fxCalendar(month, dayNode) {
-    var cal = el('span', 'fx-cal');
-    cal.appendChild(el('span', 'fx-cal-head', month + '月'));
-    cal.appendChild(dayNode);
-    return cal;
-  }
-
-  var FX_RENDERERS = {
-    zodiac: function (box, v) {
-      var reel = fxReel(v.reel);
-      reel.classList.add('fx-stop');
-      box.appendChild(reel);
-    },
-    blood: function (box, v) {
-      var slot = ANIM.FX_MS / v.sequence.length;
-      var last = v.sequence.length - 1;
-      v.types.forEach(function (type, k) {
-        var cell = el('span', 'fx-blood-cell', type);
-        var anims = [];
-        v.sequence.forEach(function (idx, pos) {
-          if (idx !== k) return;
-          anims.push(pos === last
-            ? 'fxOn .12s ease-out ' + Math.round(slot * pos) + 'ms forwards'
-            : 'fxBlink ' + Math.round(slot) + 'ms linear ' + Math.round(slot * pos) + 'ms');
-        });
-        cell.style.animation = anims.join(', ');
-        box.appendChild(cell);
-      });
-    },
-    kyusei: function (box, v) {
-      var slot = ANIM.FX_MS / (v.cells.length + 1);
-      v.cells.forEach(function (c) {
-        var cell = el('span', 'fx-kyusei-cell', c.label);
-        var enter = 'fxIn .12s ease-out ' + Math.round(slot * c.order) + 'ms both';
-        cell.style.animation = c.center ? enter + ', fxOn .15s ease-out ' + Math.round(slot * v.cells.length) + 'ms forwards' : enter;
-        box.appendChild(cell);
-      });
-    },
-    shichu: function (box, v) {
-      var slot = ANIM.FX_MS / 4;
-      v.pillars.forEach(function (p, i) {
-        var pillar = el('span', 'fx-pillar');
-        pillar.appendChild(el('span', 'fx-pillar-label', p.label.charAt(0)));
-        p.chars.forEach(function (ch, j) {
-          var c = el('span', 'fx-pillar-char fx-rise', ch);
-          c.style.animationDelay = Math.round(slot * (i * 2 + j)) + 'ms';
-          pillar.appendChild(c);
-        });
-        box.appendChild(pillar);
-      });
-    },
-    numerology: function (box, v) {
-      var flow = ANIM.FX_MS * 0.4;
-      var digits = el('span', 'fx-num-digits');
-      v.digits.forEach(function (d, i) {
-        var s = el('span', 'fx-show', String(d));
-        s.style.animationDelay = Math.round(flow * i / v.digits.length) + 'ms';
-        digits.appendChild(s);
-      });
-      box.appendChild(digits);
-      var stage = el('span', 'fx-num-stage');
-      var slot = (ANIM.FX_MS - flow) / v.trail.length;
-      v.trail.forEach(function (n, j) {
-        var last = j === v.trail.length - 1;
-        var at = Math.round(flow + slot * j);
-        var step = el('span', last ? 'fx-num-step final' : 'fx-num-step', last ? String(n) : '＝' + n);
-        step.style.animation = 'fxIn .1s ease-out ' + at + 'ms both, ' + (last
-          ? 'fxStop .2s ease-out ' + at + 'ms forwards'
-          : 'fxOut .06s ease-in ' + Math.round(flow + slot * (j + 1)) + 'ms forwards');
-        stage.appendChild(step);
-      });
-      box.appendChild(stage);
-    },
-    eto: function (box, v) {
-      var row = el('span', 'fx-eto-row');
-      row.appendChild(el('span', 'fx-eto-mine', v.eto));
-      row.appendChild(el('span', 'fx-eto-arrow', '→'));
-      row.appendChild(fxReel(v.reel));
-      box.appendChild(row);
-      var rel = el('span', 'fx-eto-rel fx-show', v.relationLabel);
-      rel.style.animationDelay = ANIM.FX_MS + 'ms';
-      box.appendChild(rel);
-    },
-    birthday: function (box, v) {
-      var cal = fxCalendar(v.today.month, fxReel(v.pages.map(function (p) { return String(p.day); })));
-      if (v.isBirthday) cal.classList.add('bday');
-      box.appendChild(cal);
-    },
-    fusui: function (box, v) {
-      var compass = el('span', 'fx-compass');
-      v.dirs.forEach(function (d) {
-        var mark = el('span', d.lucky ? 'fx-compass-mark fx-stop' : 'fx-compass-mark', d.dir.length === 1 ? d.dir : '•');
-        mark.style.transform = 'translate(-50%, -50%) rotate(' + d.angle + 'deg) translateY(-21px) rotate(-' + d.angle + 'deg)';
-        compass.appendChild(mark);
-      });
-      if (v.stopDir) {
-        var needle = el('span', 'fx-compass-needle');
-        needle.style.setProperty('--fx-angle', (720 + v.stopAngle) + 'deg');
-        compass.appendChild(needle);
-      } else {
-        compass.appendChild(el('span', 'fx-compass-none', '吉方なし'));
-      }
-      box.appendChild(compass);
-    },
-    moon: function (box, v) {
-      var wrap = el('span', 'fx-moon-wrap');
-      var slot = ANIM.FX_MS / v.frames.length;
-      v.frames.forEach(function (f, i) {
-        var moon = el('span', 'fx-moon-disc');
-        var half = el('span', 'fx-moon-half');
-        half.style[f.waxing ? 'right' : 'left'] = '0';
-        moon.appendChild(half);
-        var ell = el('span', 'fx-moon-ell');
-        ell.style.left = (50 - f.ellipse / 2) + '%';
-        ell.style.width = f.ellipse + '%';
-        ell.style.background = f.gibbous ? 'var(--gold-light)' : '#2b2118';
-        moon.appendChild(ell);
-        var show = 'fxShow .06s linear ' + Math.round(slot * i) + 'ms both';
-        moon.style.animation = i === v.frames.length - 1 ? show + ', fxGlow .2s ease-out ' + ANIM.FX_MS + 'ms forwards' : show;
-        wrap.appendChild(moon);
-      });
-      box.appendChild(wrap);
-    },
-    shukuyo: function (box, v) {
-      var ring = el('span', 'fx-ring');
-      var slot = ANIM.FX_MS * 0.8 / v.count;
-      for (var k = 0; k < v.count; k++) {
-        var today = k === v.todayIndex;
-        var dot = el('span', 'fx-ring-dot' + (today ? ' today' : k === v.natalIndex ? ' natal' : ''));
-        dot.style.transform = 'rotate(' + (k * 360 / v.count).toFixed(2) + 'deg) translateY(-24px)';
-        var show = 'fxShow .06s linear ' + Math.round(slot * k) + 'ms both';
-        dot.style.animation = today ? show + ', fxOn .15s ease-out ' + Math.round(ANIM.FX_MS * 0.8) + 'ms forwards' : show;
-        ring.appendChild(dot);
-      }
-      var mark = el('span', 'fx-ring-mark', v.mark);
-      mark.style.animation = 'fxIn .12s ease-out ' + Math.round(ANIM.FX_MS * 0.8) + 'ms both, fxStop .2s ease-out ' + ANIM.FX_MS + 'ms forwards';
-      ring.appendChild(mark);
-      box.appendChild(ring);
-    },
-    rokuyo: function (box, v) {
-      var cal = fxCalendar(v.month, el('span', 'fx-cal-day', String(v.day)));
-      cal.appendChild(el('span', 'fx-cal-sheet'));
-      box.appendChild(cal);
-      box.appendChild(el('span', 'fx-stamp', v.rokuyo));
-    }
-  };
-
-  // タロット・易以外のゴースト：左に小演出、右に「占い名：結果要約」。結果の文字は最初から出す（チップと同時）
-  function spawnFxGhost(res, v, keep) {
-    var g = el('div', keep ? 'ghost keep fx' : 'ghost fx');
-    g.style.setProperty('--fx-ms', ANIM.FX_MS + 'ms');
-    var box = el('span', 'fx-box fx-' + v.kind);
-    FX_RENDERERS[v.kind](box, v);
-    g.appendChild(box);
-    var text = el('span', 'fx-text', chipText(res));
-    if (!keep) text.appendChild(el('span', 'x', '×'));
-    g.appendChild(text);
-    ticker.appendChild(g);
-    return g;
-  }
-
-  function flyGhost(g) {
-    g.style.animationDuration = ANIM.FLY_MS + 'ms';
-    g.classList.add('fly');
-    g.addEventListener('animationend', function () { g.remove(); });
-    setTimeout(function () { g.remove(); }, ANIM.FLY_MS + 200);
-  }
-
-  // チップ・ティッカーに出す「占い名：結果要約」
-  function chipText(res) {
-    return res.name + '：' + res.summary;
-  }
-
-  var skipAnimation = null;
-
-  function runAnimation(r, done) {
-    var reduce = reducedMotion();
-    // 1件ずつ「占い名：結果要約」を読ませてから破棄する（reduced-motion 時は飛ぶ動きを省き、その場に静かに出す。速さは同じ）
-    var finale = finaleMsFor();
-
-    counterRun.textContent = '占っています 0/' + r.total;
-    counterTrash.textContent = '';
-    ticker.textContent = '';
-    chipsEl.textContent = '';
-    var chips = r.results.map(function (res) {
-      var c = el('span', 'chip', res.name);
-      chipsEl.appendChild(c);
-      return c;
-    });
-
-    var i = 0;
-    var discarded = 0;
-    var ghost = null;
-    var timer = null;
-    var drawTimer = null;
-    var ended = false;
-
-    // チップにその占いの実際の結果を出す（例「タロット占い：塔・逆位置」）
-    function reveal(idx) {
-      chips[idx].textContent = chipText(r.results[idx]);
-      return idx === r.winnerIndex;
+    function arrive(res, seat) {
+      var hold = drawRevealMsFor(res.id), span = hold || ANIM.FX_MS, t0 = performance.now(), last = -1;
+      seats[seat].insertAdjacentHTML('beforeend', svg(PW, PH, ''));
+      var node = seats[seat].lastChild;
+      (function draw() {
+        var t = Math.min(1, (performance.now() - t0) / span);
+        if (reduce && !hold) t = 1;
+        var step = Math.floor(t * 36);
+        if (step !== last) { node.innerHTML = paper(res, r, t, !hold || t >= 1); last = step; }
+        if (t < 1 && !ended) requestAnimationFrame(draw);
+      })();
+      if (!reduce) slide(node, '-101%', '0', FEED_MS, FEED);
     }
 
-    // 読ませ終わった idx 番目を片付ける（採用された1件は残す）
-    function settle(idx) {
-      var chip = chips[idx];
-      chip.classList.remove('active');
-      if (idx === r.winnerIndex) {
-        if (ghost) ghost.remove();
-      } else {
-        discarded++;
-        chip.classList.add('discarded');
-        counterTrash.textContent = '破棄 ' + discarded + '件';
-        if (ghost && reduce) {
-          ghost.remove();
-        } else if (ghost) {
-          flyGhost(ghost);
-          restartAnimation(trash, 'shake');
-          restartAnimation(counterTrash, 'bump');
-        }
-      }
-      ghost = null;
+    function clearBin(bin) {
+      var old = bin.lastChild;
+      if (!old) return;
+      if (reduce) old.remove(); else slide(old, '0', '240%', 460, FALL, function () { old.remove(); });
+    }
+
+    function cut(res, seat) {
+      var node = seats[seat].lastChild, bin = bins[seat];
+      // 別のタブを見ている間は動きが止まるので、片づけ損ねた前の紙が残っていれば先に除く
+      while (node.previousSibling) node.previousSibling.remove();
+      clearBin(bin);
+      bin.insertAdjacentHTML('beforeend', svg(PW, PH, shred('cut' + res.id, paper(res, r, 1, true), PW, 17, 9)));
+      if (reduce) { node.remove(); return; }
+      slide(node, '0', '101%', FEED_MS, FEED, function () { node.remove(); });
+      slide(bin.lastChild, '-101%', '0', FEED_MS, FEED);
     }
 
     function step() {
-      if (i > 0) settle(i - 1);
-      if (i >= r.total) { finish(); return; }
-      var won = i === r.winnerIndex;
-      var id = r.results[i].id;
-      // タロットと易だけ長い。引く演出（めくり／爻の積み上げ）は reduced-motion 時も必ず出す
-      var stepMs = stepMsFor(id);
-      var drawing = !!drawVisual(r.results[i]);
-      if (drawing) {
-        // タロットと易は、カード／卦が現れるまでチップの結果も伏せておく
-        drawTimer = setTimeout(reveal.bind(null, i), drawRevealMsFor(id));
-      } else {
-        reveal(i);
+      var seat = 1 - bestSeat;
+      if (loser) cut(loser, seat);
+      if (i >= r.total) {
+        later(FEED_MS + 60, function () { clearBin(bins[0]); clearBin(bins[1]); });
+        later(FEED_MS + finaleMsFor(), end);
+        return;
       }
-      chips[i].classList.add(won ? 'kept' : 'active');
-      // 残り11種は、計算済みの結果から作った小演出をゴーストに添える（reduced-motion 時も必ず出す。文字は従来どおり最初から出す）
-      var fx = drawing ? null : stepVisual(r.results[i], r);
-      if (drawing) {
-        ghost = spawnDrawGhost(r.results[i], won);
-      } else if (fx) {
-        ghost = spawnFxGhost(r.results[i], fx, won);
+      var res = r.results[i];
+      arrive(res, seat);
+      if (best < 0 || res.score > r.results[best].score) {
+        loser = best < 0 ? null : r.results[best];
+        best = i;
+        bestSeat = seat;
       } else {
-        ghost = won
-          ? spawnGhost(chipText(r.results[i]), true)
-          : spawnGhost(chipText(r.results[i]), false);
-        // reduced-motion 時は飛ばさず、その場に文字だけ出して消す
-        if (reduce) ghost.classList.add('plain');
+        loser = res;
       }
       i++;
-      counterRun.textContent = '占っています ' + i + '/' + r.total;
-      timer = setTimeout(step, stepMs);
-    }
-
-    function showFinal() {
-      counterRun.textContent = 'すべて占いました ' + r.total + '/' + r.total;
-      counterTrash.textContent = '破棄 ' + r.discarded + '件';
-      ticker.textContent = '';
-      spawnGhost(r.fortune + '：' + r.score + '点', true);
-      chips[r.winnerIndex].classList.add('final');
-    }
-
-    function finish() {
-      showFinal();
-      timer = setTimeout(end, finale);
+      $('counterRun').textContent = i + '／' + r.total;
+      later(stepMsFor(res.id), step);
     }
 
     function end() {
       if (ended) return;
       ended = true;
-      clearTimeout(timer);
-      clearTimeout(drawTimer);
-      skipAnimation = null;
-      skipBtn.hidden = true;
-      done();
+      timers.forEach(clearTimeout);
+      skipRun = null;
+      var node = i >= r.total && seats[bestSeat].lastChild;
+      done(node ? node.getBoundingClientRect() : null);
     }
 
-    // 結果だけ見る：残りを一気に確定させて、すぐ結果表示へ（アニメーションの最初の1件から押せる）
-    skipAnimation = function () {
-      if (ended) return;
-      clearTimeout(timer);
-      clearTimeout(drawTimer);
-      chips.forEach(function (chip, idx) {
-        var won = reveal(idx);
-        chip.classList.remove('active');
-        chip.classList.add(won ? 'kept' : 'discarded');
-      });
-      showFinal();
-      end();
-    };
-    skipBtn.hidden = false;
-
+    skipRun = end;
     step();
   }
 
-  // 占いの実際の結果（項目：値）を dl に並べる
-  function renderRows(dl, rows) {
+  // はじめの画面から実行へ：垂れていた紙片が落ち、黒い線が降りてくる
+  function leaveHome(next) {
+    if (home.hidden || reducedMotion()) { next(); return; }
+    var from = home.querySelector('.slot').getBoundingClientRect().top;
+    home.classList.add('leave');
+    Array.prototype.forEach.call(home.querySelectorAll('.st'), function (strip, k) {
+      strip.animate([{}, { transform: 'translateY(420px)' }], { duration: 300 + k * 37 % 160, easing: FALL, fill: 'forwards' });
+    });
+    setTimeout(function () {
+      next();
+      var line = stage.querySelector('.slot');
+      line.animate([{ transform: 'translateY(' + (from - line.getBoundingClientRect().top) + 'px)' }, { transform: 'none' }], { duration: 300, easing: FEED });
+      stage.querySelector('.count').animate([{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], 400);
+      home.classList.remove('leave');
+      home.querySelectorAll('.st').forEach(function (strip) { strip.getAnimations().forEach(function (a) { a.cancel(); }); });
+    }, 400);
+  }
+
+  // ---------- 結果 ----------
+  // 長い見出しと値は、切れ目の所だけで折り返す（文字は変えない）
+  function phrased(node, s) {
+    node.textContent = '';
+    (width(s) > 12 ? phrases(s) : [s]).forEach(function (part) { node.appendChild(el('span', '', part)); });
+    return node;
+  }
+
+  function fillRows(dl, rows) {
     dl.textContent = '';
     rows.forEach(function (row) {
       var item = el('div');
       item.appendChild(el('dt', '', row[0]));
-      item.appendChild(el('dd', '', row[1]));
+      item.appendChild(phrased(el('dd'), row[1]));
       dl.appendChild(item);
     });
   }
 
-  // 「この結果の根拠」：方式・計算の過程・スコアの内訳（合計付き）
-  function renderBasis(box, res) {
-    var basis = res.basis;
-    box.textContent = '';
-    box.appendChild(el('p', 'basis-title', 'この結果の根拠'));
-    box.appendChild(el('p', 'basis-method', basis.method));
-    var ol = el('ol', 'basis-steps');
-    basis.steps.forEach(function (step) { ol.appendChild(el('li', '', step)); });
-    box.appendChild(ol);
-    var dl = el('dl', 'basis-parts');
-    basis.scoreParts.forEach(function (part, i) {
+  // 根拠：注記・方式・計算の過程・スコアの内訳（合計付き）
+  function fillBasis(boxEl, res, reason) {
+    boxEl.textContent = '';
+    var how = el('div'), sum = el('div');
+    how.appendChild(el('h3', '', 'この結果の根拠'));
+    how.appendChild(el('p', '', res.basis.method));
+    var ol = el('ol');
+    res.basis.steps.forEach(function (step) { ol.appendChild(el('li', '', step)); });
+    how.appendChild(ol);
+    var dl = el('dl', 'sum');
+    res.basis.scoreParts.forEach(function (part, i) {
       var item = el('div');
       item.appendChild(el('dt', '', part[0]));
       item.appendChild(el('dd', '', (i === 0 ? part[1] : signedText(part[1])) + '点'));
@@ -3562,94 +2865,98 @@
     total.appendChild(el('dt', '', 'スコアの合計'));
     total.appendChild(el('dd', '', res.score + '点'));
     dl.appendChild(total);
-    box.appendChild(dl);
-  }
-
-  function renderDiscards(r) {
-    var list = discardedList(r);
-    var ol = $('dList');
-    ol.textContent = '';
-    list.forEach(function (d, idx) {
-      var res = d.result;
-      var li = el('li');
-      // 行そのものがボタン。タップ／クリックでその占いの実際の結果を開閉する
-      var row = el('button', 'd-row');
-      row.type = 'button';
-      row.setAttribute('aria-expanded', 'false');
-      row.setAttribute('aria-controls', 'dDetail' + idx);
-      row.appendChild(el('span', 'no', res.score + '点'));
-      row.appendChild(el('span', 'what', chipText(res)));
-
-      var detail = el('div', 'd-detail');
-      detail.id = 'dDetail' + idx;
-      detail.hidden = true;
-      detail.appendChild(el('p', 'd-head', res.headline + '（' + res.score + '点・' + SCORE_BANDS[bandIndex(res.score)].label + '）'));
-      var dl = el('dl', 'd-rows');
-      renderRows(dl, res.rows);
-      detail.appendChild(dl);
-      detail.appendChild(el('p', 'd-comment', res.text));
-      displayNotes(res).forEach(function (note) { detail.appendChild(el('p', 'd-reason', '※' + note)); });
-      var basisBox = el('div', 'basis');
-      renderBasis(basisBox, res);
-      detail.appendChild(basisBox);
-      detail.appendChild(el('p', 'd-reason', d.reason));
-
-      row.addEventListener('click', function () {
-        var open = detail.hidden;
-        detail.hidden = !open;
-        row.setAttribute('aria-expanded', open ? 'true' : 'false');
-        li.classList.toggle('open', open);
-      });
-      li.appendChild(row);
-      li.appendChild(detail);
-      ol.appendChild(li);
+    sum.appendChild(dl);
+    displayNotes(res).concat(reason || []).forEach(function (note, i, all) {
+      sum.appendChild(el('p', 'note', (reason && i === all.length - 1 ? '' : '※') + note));
     });
-    $('dCount').textContent = list.length;
+    boxEl.appendChild(how);
+    boxEl.appendChild(sum);
   }
 
-  function showResult(r) {
-    var w = r.winner;
-    $('rOwner').textContent = ownerLine(r.person);
-    $('rOwnerSub').textContent = ownerSubLine(r.person);
+  function fillDiscards(r) {
+    var list = $('dList');
+    list.textContent = '';
+    discardedList(r).forEach(function (d, k) {
+      var res = d.result;
+      var tile = el('button', 'tile');
+      tile.type = 'button';
+      tile.setAttribute('aria-expanded', 'false');
+      tile.setAttribute('aria-controls', 'dDetail' + k);
+      tile.innerHTML = svg(PW, 250, shred('bin' + k, box(0, 0, PW, 250, 'w') + '<g transform="translate(18 38) scale(.87)">' + figure(res, r, 1) + '</g>', PW, 13, 9));
+      tile.appendChild(el('b', '', res.name));
+      tile.appendChild(document.createTextNode(res.score + '点'));
+
+      var detail = el('div', 'detail');
+      detail.id = 'dDetail' + k;
+      detail.hidden = true;
+      var head = el('div'), rows = el('dl', 'rows'), basis = el('div', 'basis');
+      head.appendChild(phrased(el('p', 'headline'), res.headline));
+      head.appendChild(el('p', '', res.score + '点・' + SCORE_BANDS[bandIndex(res.score)].label));
+      head.appendChild(el('p', 'message', res.text));
+      fillRows(rows, res.rows);
+      fillBasis(basis, res, d.reason);
+      detail.appendChild(head);
+      detail.appendChild(rows);
+      detail.appendChild(basis);
+
+      tile.addEventListener('click', function () {
+        detail.hidden = !detail.hidden;
+        tile.setAttribute('aria-expanded', String(!detail.hidden));
+      });
+      list.appendChild(tile);
+      list.appendChild(detail);
+    });
+    $('dCount').textContent = r.discarded;
+  }
+
+  function showResult(r, from) {
+    var w = r.winner, p = r.person;
+    $('rOwner').textContent = p.name;
+    $('rOwnerLine').textContent = ownerLine(p);
+    $('rOwnerSub').textContent = ownerSubLine(p);
     $('rTotal').textContent = r.total;
     $('rDiscarded').textContent = r.discarded;
     $('rFortune').textContent = w.name;
-    $('rRank').textContent = w.score + '点';
-    $('rBand').textContent = r.band + '（運勢スコア・100点満点）';
-    $('rGenre').textContent = w.headline;
-    renderRows($('rRows'), w.rows);
+    $('rRank').textContent = w.score;
+    $('rBand').textContent = r.band;
+    phrased($('rGenre'), w.headline);
+    $('rFigure').innerHTML = svg(200, 200, figure(w, r, 1));
     $('rMessage').textContent = w.text;
-    var notes = displayNotes(w);
-    $('rNotes').textContent = notes.map(function (note) { return '※' + note; }).join('\n');
-    $('rNotes').hidden = !notes.length;
-    renderBasis($('rBasis'), w);
+    fillRows($('rRows'), w.rows);
     $('rItem').textContent = r.item;
     $('rColor').textContent = r.color;
     $('rTime').textContent = r.time;
     $('rNumber').textContent = r.number;
-    renderDiscards(r);
-    resultEl.hidden = false;
-    if (resultEl.scrollIntoView) {
-      resultEl.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    fillBasis($('rBasis'), w);
+    fillDiscards(r);
+    show(resultEl);
+    setGround(COLOR_CODES[r.color] || GROUND);
+    $('lead').focus({ preventScroll: true });
+    if (from && !reducedMotion()) {
+      var to = sheetEl.getBoundingClientRect();
+      sheetEl.animate([
+        { transform: 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + from.width / to.width + ')' },
+        { transform: 'none' }
+      ], { duration: 560, easing: 'cubic-bezier(.3,.7,.2,1)' });
     }
   }
 
   function start() {
     if (running) return;
     // 個人情報が未入力のままでは占えない
-    if (!profile) { showProfileForm(); return; }
+    if (!profile) { showForm(home); return; }
     running = true;
-    editBtn.disabled = true;
     // 日付が変わっていれば新しい日の結果になる
     current = computeFortune(dateKey(new Date()), profile);
-    startBtn.hidden = true;
-    resultEl.hidden = true;
-    stage.hidden = false;
+    showToday();
     resetCopyLabel();
-    runAnimation(current, function () {
-      showResult(current);
-      running = false;
-      editBtn.disabled = false;
+    leaveHome(function () {
+      show(stage);
+      stage.focus({ preventScroll: true });
+      runShow(current, function (from) {
+        showResult(current, from);
+        running = false;
+      });
     });
   }
 
@@ -3658,17 +2965,13 @@
   function resetCopyLabel() {
     clearTimeout(copyTimer);
     copyBtn.textContent = '結果をコピー';
-    copyBtn.classList.remove('done');
   }
 
   function fallbackCopy(text) {
     var ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '0';
-    ta.style.left = '0';
-    ta.style.opacity = '0';
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
     document.body.appendChild(ta);
     ta.select();
     ta.setSelectionRange(0, text.length);
@@ -3684,7 +2987,6 @@
     var onDone = function (ok) {
       clearTimeout(copyTimer);
       copyBtn.textContent = ok ? 'コピーしました' : 'コピーできませんでした';
-      copyBtn.classList.toggle('done', ok);
       copyTimer = setTimeout(resetCopyLabel, 2000);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3698,15 +3000,17 @@
   }
 
   startBtn.addEventListener('click', start);
-  againBtn.addEventListener('click', start);
-  skipBtn.addEventListener('click', function () { if (skipAnimation) skipAnimation(); });
+  $('again').addEventListener('click', start);
+  $('skip').addEventListener('click', function () { if (skipRun) skipRun(); });
   copyBtn.addEventListener('click', copyResult);
   profileForm.addEventListener('submit', submitProfile);
-  editBtn.addEventListener('click', function () { if (!running) showProfileForm(); });
-  cancelBtn.addEventListener('click', function () { if (profile) showProfileView(); });
+  $('editProfile').addEventListener('click', function () { showForm(home); });
+  $('editResult').addEventListener('click', function () { showForm(resultEl); });
+  cancelBtn.addEventListener('click', cancelForm);
 
+  showToday();
   profile = loadProfile();
-  if (profile) showProfileView(); else showProfileForm();
+  if (profile) showReady(); else showForm(home);
 })();
 </script>
 </body>
