@@ -203,7 +203,15 @@
   .tile .st { transition: transform .28s cubic-bezier(.3, 1.3, .5, 1); }
   .tile[aria-expanded="true"] .st { transform: none !important; }
   .tile b { display: block; font-weight: 600; font-feature-settings: "palt"; }
-  .detail { grid-column: 1 / -1; background: var(--paper); padding: 20px; }
+  /* 元に戻した紙。画面の下から重ねて開くので、閉じれば一覧の同じ場所に戻る */
+  .restored { width: 100%; max-width: 640px; max-height: 88vh; max-height: 88dvh; margin: auto auto 0; border: 0; border-top: 8px solid var(--ink); color: var(--ink); background: var(--paper); overflow: hidden; }
+  .restored[open] { display: flex; flex-direction: column; }
+  .restored::backdrop { background: rgba(17, 17, 17, .55); }
+  .detail { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 20px; }
+  .detail h2 { font-size: 17px; font-weight: 700; line-height: 1.4; }
+  .restored .btn { flex: none; margin: 0; height: calc(56px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .restored .btn:focus-visible { outline-color: #fff; outline-offset: -8px; }
+  html:has(.restored[open]) { overflow: hidden; }
   .actions { display: flex; flex-direction: column; align-items: flex-start; margin-top: 34px; }
 
   footer { padding: 28px var(--pad) max(28px, env(safe-area-inset-bottom)); font-size: 12px; line-height: 1.8; }
@@ -240,8 +248,10 @@
     .copy-btn { width: 380px; }
     .tiles { grid-template-columns: repeat(6, 1fr); gap: 30px 18px; margin-top: 26px; }
     .tile { font-size: 14px; }
-    .detail { display: grid; grid-template-columns: 1fr 1fr; gap: 0 60px; padding: 40px; }
-    .detail .rows { margin-top: 4px; }
+    .restored { margin: auto; }
+    .detail { padding: 32px 40px; }
+    .detail .basis { display: block; margin-top: 32px; }
+    .detail .sum { margin-top: 16px; }
     .actions { flex-direction: row; gap: 32px; }
     footer { padding-top: 40px; }
     footer > * { max-width: 720px; }
@@ -349,6 +359,10 @@
     </div>
   </section>
 </main>
+<dialog class="restored" id="restored" aria-labelledby="dName">
+  <div class="detail" id="dDetail" tabindex="-1"></div>
+  <button type="button" class="btn" id="dClose">閉じる</button>
+</dialog>
 <footer>
   <p>毎日13種の占いをすべて行い、運勢スコアがいちばん高い1つだけを表示します。運勢スコアは100点満点で、このアプリ独自の目安です。占いの結果は娯楽としてお楽しみください。<span class="foot-privacy">入力した内容は端末にだけ保存し、外へは送りません。</span></p>
   <details>
@@ -2873,6 +2887,37 @@
     boxEl.appendChild(sum);
   }
 
+  // 破棄した1枚を元に戻して重ねて見せる。閉じると一覧の同じ場所に戻る
+  var restored = $('restored'), restoredTile = null;
+  function openRestored(d, tile) {
+    var res = d.result, detail = $('dDetail');
+    var name = el('h2', '', res.name), rows = el('dl', 'rows'), basis = el('div', 'basis');
+    name.id = 'dName';
+    detail.textContent = '';
+    detail.appendChild(name);
+    detail.appendChild(phrased(el('p', 'headline'), res.headline));
+    detail.appendChild(el('p', '', res.score + '点・' + SCORE_BANDS[bandIndex(res.score)].label));
+    detail.appendChild(el('p', 'message', res.text));
+    fillRows(rows, res.rows);
+    fillBasis(basis, res, d.reason);
+    detail.appendChild(rows);
+    detail.appendChild(basis);
+    restoredTile = tile;
+    tile.setAttribute('aria-expanded', 'true');
+    restored.showModal();
+    detail.scrollTop = 0;
+    detail.focus({ preventScroll: true });
+  }
+  $('dClose').addEventListener('click', function () { restored.close(); });
+  // 紙の外側（暗い所）を押しても閉じる
+  restored.addEventListener('click', function (e) { if (e.target === restored) restored.close(); });
+  restored.addEventListener('close', function () {
+    if (!restoredTile) return;
+    restoredTile.setAttribute('aria-expanded', 'false');
+    restoredTile.focus({ preventScroll: true });
+    restoredTile = null;
+  });
+
   function fillDiscards(r) {
     var list = $('dList');
     list.textContent = '';
@@ -2880,31 +2925,14 @@
       var res = d.result;
       var tile = el('button', 'tile');
       tile.type = 'button';
+      tile.setAttribute('aria-haspopup', 'dialog');
       tile.setAttribute('aria-expanded', 'false');
-      tile.setAttribute('aria-controls', 'dDetail' + k);
       tile.innerHTML = svg(PW, 250, shred('bin' + k, box(0, 0, PW, 250, 'w') + '<g transform="translate(18 38) scale(.87)">' + figure(res, r, 1) + '</g>', PW, 13, 9));
       tile.appendChild(el('b', '', res.name));
       tile.appendChild(document.createTextNode(res.score + '点'));
 
-      var detail = el('div', 'detail');
-      detail.id = 'dDetail' + k;
-      detail.hidden = true;
-      var head = el('div'), rows = el('dl', 'rows'), basis = el('div', 'basis');
-      head.appendChild(phrased(el('p', 'headline'), res.headline));
-      head.appendChild(el('p', '', res.score + '点・' + SCORE_BANDS[bandIndex(res.score)].label));
-      head.appendChild(el('p', 'message', res.text));
-      fillRows(rows, res.rows);
-      fillBasis(basis, res, d.reason);
-      detail.appendChild(head);
-      detail.appendChild(rows);
-      detail.appendChild(basis);
-
-      tile.addEventListener('click', function () {
-        detail.hidden = !detail.hidden;
-        tile.setAttribute('aria-expanded', String(!detail.hidden));
-      });
+      tile.addEventListener('click', function () { openRestored(d, tile); });
       list.appendChild(tile);
-      list.appendChild(detail);
     });
     $('dCount').textContent = r.discarded;
   }
