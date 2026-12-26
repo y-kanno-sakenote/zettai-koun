@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
   /* 黒い線（.slot）は裁断機の口。線の上にあるのが残った紙、下にあるのが裁断された紙。
-     色は地の色・黒・白だけ。結果が出ると、地の色はその人のラッキーカラーになる */
+     色は地の色・黒・白だけ。結果が出ると、地の色は「今日の色」になる */
   :root {
     --ground: #8CCBEA;
     --ink: #111;
@@ -180,13 +180,14 @@
   .rows { margin-top: 24px; }
   .rows div { display: grid; grid-template-columns: min(9.6em, 49%) 1fr; padding: 5px 0; font-size: 14px; line-height: 1.6; font-feature-settings: "palt"; }
   .rows dd { font-weight: 600; }
-  .swatch { margin: 0 -8px; padding: 0 8px; background: var(--ground); }
+  .swatch { display: inline-block; width: 1em; height: 1em; margin-right: .5em; border: 1px solid var(--ink); vertical-align: -.12em; }
   .basis { margin-top: 32px; font-size: 13px; line-height: 1.75; }
   .basis p, footer p { text-align: justify; }
   .basis h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
   .basis ol { margin: 12px 0 0 1.5em; }
   .basis li { padding-left: 2px; margin-top: 6px; }
-  .basis .note { margin-top: 12px; }
+  .basis .note, .signs p + p { margin-top: 12px; }
+  .signs { margin-top: 28px; }
   .sum { margin-top: 16px; }
   .sum div { display: flex; justify-content: space-between; gap: 1em; padding: 3px 0; }
   .sum dd { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -336,12 +337,7 @@
       <div class="body">
         <p class="message" id="rMessage"></p>
         <dl class="rows" id="rRows"></dl>
-        <dl class="rows lucky">
-          <div><dt>ラッキーアイテム</dt><dd id="rItem"></dd></div>
-          <div><dt>ラッキーカラー</dt><dd><span class="swatch" id="rColor"></span></dd></div>
-          <div><dt>ラッキータイム</dt><dd id="rTime"></dd></div>
-          <div><dt>ラッキーナンバー</dt><dd id="rNumber"></dd></div>
-        </dl>
+        <dl class="rows" id="rSigns"></dl>
         <p class="owner-sub"><span id="rOwnerLine"></span><br><span id="rOwnerSub"></span></p>
       </div>
       <div class="basis" id="rBasis"></div>
@@ -451,21 +447,6 @@
     '慌てて動くと損をします。大きな買い物や申し込みは、日を改めてください。'
   ];
 
-  var ITEMS = [
-    '金色のペン', '招き猫', '五円玉', '赤い靴下', 'ハンカチ', '温かいお茶', 'どら焼き', '折りたたみ傘',
-    '手書きのメモ', '鈴のついたキーホルダー', '炊きたてのごはん', 'お気に入りのマグカップ', '栞', '観葉植物'
-  ];
-  var COLORS = [
-    '黄金色', '朱色', '紅白', '山吹色', '藤色', '若草色', '瑠璃色', '桜色',
-    '真珠色', '茜色', '抹茶色', '空色', '琥珀色'
-  ];
-  var TIMES = [
-    '午前7時7分', '午前8時8分', '午前9時台', '午前10時10分', '午前11時11分', '正午ちょうど',
-    '午後1時台', '午後3時のおやつどき', '午後4時44分（今日だけは吉）', '午後5時55分', '午後7時台',
-    '午後8時8分', '午後9時9分', '寝る前の10分間'
-  ];
-  var NUMBERS = [1, 3, 5, 7, 8, 9, 11, 21, 33, 55, 77, 88, 108, 777];
-
   // ---------- 日付＋個人シード疑似乱数 ----------
   function dateKey(d) {
     var y = d.getFullYear();
@@ -494,10 +475,6 @@
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
-  }
-
-  function pick(rng, arr) {
-    return arr[Math.floor(rng() * arr.length)];
   }
 
   // -amp 〜 +amp の日替わり変動
@@ -1673,8 +1650,8 @@
     var luckyText = dirs.kichi.length ? dirs.kichi.join('・') : 'なし';
     var avoidText = dirs.goousatsu ? '五黄殺（' + dirs.goousatsu + '）・暗剣殺（' + dirs.ankensatsu + '）' : 'なし';
     var colorText = color + (subColor !== color ? '（サブカラー：' + subColor + '）' : '');
-    var lineText = 'ラッキー方位：' + luckyText + '／避けたい方位：' + avoidText + '／ラッキーカラー：' + color + '／開運アクション：' + action;
-    var notes = ['方位は九星気学と同じ日盤で見ています。ラッキーカラーは日盤中宮の星の五行色、サブカラーは本命星の五行色です。'];
+    var lineText = 'ラッキー方位：' + luckyText + '／避けたい方位：' + avoidText + '／風水の色：' + color + '／開運アクション：' + action;
+    var notes = ['方位は九星気学と同じ日盤で見ています。風水の色は日盤中宮の星の五行色、サブカラーは本命星の五行色です。'];
     if (!dirs.goousatsu) notes.push('今日は五黄土星が中宮にあるため、五黄殺・暗剣殺の方位はありません（凶方位なしボーナス）。');
     if (honmeiKichi) notes.push('本命星' + KYUSEI[mine] + 'が吉星として' + directionOfStar(board, mine) + 'に巡っています（本命星ボーナス）。');
     var kichiCount = Math.min(dirs.kichi.length, FUSUI_MAX_KICHI);
@@ -1698,16 +1675,16 @@
           '吉方位（吉星が巡り、凶方位と重ならない方位）：' + luckyText + ' → ' + kichiCount + '方位 × ' + FUSUI_PER_KICHI + '点 ＝ +' + (FUSUI_PER_KICHI * kichiCount) + '点（基本点 ' + FUSUI_BASE + '点に加算）',
           '本命星ボーナス：' + honmeiStep,
           '凶方位：' + (dirs.goousatsu ? '五黄殺（' + dirs.goousatsu + '）・暗剣殺（' + dirs.ankensatsu + '）がある → ボーナスなし' : '五黄土星が中宮にあり、五黄殺・暗剣殺がない → +' + FUSUI_NO_KYO_BONUS + '点'),
-          'ラッキーカラー：中宮の五行「' + GOGYO[centerElement] + '」の色 → ' + color + '。開運アクション：「' + GOGYO[centerElement] + '」の5つの候補から通日で順送りに1つ →「' + action + '」（どちらも点数には無関係）'
+          '風水の色：中宮の五行「' + GOGYO[centerElement] + '」の色 → ' + color + '。開運アクション：「' + GOGYO[centerElement] + '」の5つの候補から通日で順送りに1つ →「' + action + '」（どちらも点数には無関係）'
         ],
         scoreParts: closeParts(parts, score)
       },
       summary: lineText,
-      headline: 'ラッキー方位 ' + luckyText + '・ラッキーカラー ' + color,
+      headline: 'ラッキー方位 ' + luckyText + '・風水の色 ' + color,
       rows: [
         ['ラッキー方位', luckyText],
         ['避けたい方位', avoidText],
-        ['ラッキーカラー', colorText],
+        ['風水の色', colorText],
         ['開運アクション', action],
         ['今日の日盤中宮', KYUSEI[center] + '（' + GOGYO[centerElement] + '）']
       ],
@@ -2354,6 +2331,59 @@
     return 'ライフパスナンバー ' + p.lifePath + ' ／ ' + p.honmeisei;
   }
 
+  // ---------- 今日の色・良い方角・良い時間・今日の数（暦と占術から計算。乱数は使わず、点数にも関与しない） ----------
+  // 十干の色（STEMS の順）。『五行大義』巻三「甲爲青。己爲綠。丙爲赤。辛爲紅。庚爲白。乙爲縹。壬爲黑。丁爲紫。戊爲黃。癸爲驪黃。」
+  var STEM_COLORS = ['青', '縹', '赤', '紫', '黄', '緑', '白', '紅', '黒', '驪黄'];
+  var STEM_COLOR_NOTES = { '縹': 'はなだ', '紅': 'くれない', '驪黄': '黒みがかった黄' };
+  // 黄道の時：青龍の時から数えて 0・1・4・5・7・10 番目（青龍・明堂・金匱・天徳・玉堂・司命）。
+  // 青龍の時は日の十二支で決まる。『協紀辨方書』巻七「寅申青龍起子卯酉起寅辰戌起辰巳亥起午子午起申丑未起戌順行十二辰」
+  var KODO_OFFSETS = [0, 1, 4, 5, 7, 10];
+  var BRANCH_HOURS = [
+    '午前0時〜1時', '午前1時〜3時', '午前3時〜5時', '午前5時〜7時', '午前7時〜9時', '午前9時〜11時',
+    '午前11時〜午後1時', '午後1時〜3時', '午後3時〜5時', '午後5時〜7時', '午後7時〜9時', '午後9時〜11時'
+  ];
+
+  function kodoHours(dayBranch) {
+    return KODO_OFFSETS.map(function (n) { return mod(dayBranch * 2 + 8 + n, 12); }).sort(function (a, b) { return a - b; });
+  }
+
+  // 黄道の時のうち、生まれ年の十二支と支合の時。なければ三合の時（2つのこともある）。どちらもなければ空
+  function goodHours(dayBranch, birthBranch) {
+    var hours = kodoHours(dayBranch);
+    var shigo = hours.filter(function (h) { return mod(h + birthBranch, 12) === 1; });
+    if (shigo.length) return { kind: '支合', hours: shigo };
+    var sango = hours.filter(function (h) { return h !== birthBranch && mod(h - birthBranch, 4) === 0; });
+    return { kind: sango.length ? '三合' : '', hours: sango };
+  }
+
+  function daySigns(ctx, results) {
+    var data = {};
+    results.forEach(function (res) { data[res.id] = res.data; });
+    var b = ctx.birth, t = ctx.today;
+    var day = dayPillarIndex(t.y, t.m, t.d), birthBranch = yearPillarIndex(b.y, b.m, b.d) % 12;
+    var stem = STEMS[day % 10], color = STEM_COLORS[day % 10], colorNote = STEM_COLOR_NOTES[color];
+    var good = goodHours(day % 12, birthBranch);
+    var hourNames = good.hours.map(function (h) { return BRANCHES[h] + 'の刻'; }).join('と');
+    // 1月1日〜立春前の生まれは、画面の「干支」（暦の年）と十二支が食い違うので断る
+    var yearNote = birthBranch === mod(b.y - 4, 12) ? '' : '（立春で区切る）';
+    var kichi = data.kyusei.kichi;
+    return {
+      color: color,
+      rows: [
+        { label: '今日の色', value: color + (colorNote ? '（' + colorNote + '）' : ''),
+          how: '今日の干支「' + pillarName(day) + '」の一字目「' + stem + '」の色です（中国の古典『五行大義』）。今日は全員この色です。' },
+        { label: '良い方角', value: kichi.length ? kichi.join('・') : 'なし',
+          how: '九星気学で、今日、良い星（一白・六白・八白・九紫）がある方角です。あなたの凶方位は除きます。' },
+        { label: '良い時間', value: good.hours.length ? good.hours.map(function (h) { return BRANCH_HOURS[h]; }).join('・') : 'なし',
+          how: BRANCHES[day % 12] + 'の日に良いとされる' + kodoHours(day % 12).map(function (h) { return BRANCHES[h]; }).join('・') + 'の刻（中国の『協紀辨方書』の「黄道の時」）のうち、あなたの生まれ年「' + BRANCHES[birthBranch] + '」' + yearNote + 'と相性の良い' +
+            (good.kind ? hourNames + '（' + good.kind + '）です。' : '刻（支合・三合）を選びますが、今日はありません。') + '絞り方はアプリ独自です。' +
+            (good.hours.indexOf(0) !== -1 ? '子の刻は、日付が変わったあとの1時間だけを出しています。' : '') },
+        { label: '今日の数', value: String(data.numerology.personalDay),
+          how: '生まれた月日と今日の日付の数字を、一桁になるまで足した数です（数秘術のパーソナルデイ）。' }
+      ]
+    };
+  }
+
   // その日・その人の結果を決定する（同じ日付＋同じ人なら必ず同じ結果）。
   // 13種すべてを実行し、スコア最大の1つを採用する（同点はラインナップ順で先のもの）
   function computeFortune(key, profile) {
@@ -2364,8 +2394,7 @@
       if (results[i].score > results[winnerIndex].score) winnerIndex = i;
     }
     var winner = results[winnerIndex];
-    // ラッキーアイテム等は、どの占いとも混ざらない独立シード
-    var rng = rngFor(ctx, 'lucky');
+    var signs = daySigns(ctx, results);
     return {
       date: key,
       person: derivePerson(profile),
@@ -2377,10 +2406,8 @@
       fortune: winner.name,
       score: winner.score,
       band: SCORE_BANDS[bandIndex(winner.score)].label,
-      item: pick(rng, ITEMS),
-      color: pick(rng, COLORS),
-      time: pick(rng, TIMES),
-      number: pick(rng, NUMBERS)
+      color: signs.color,
+      signs: signs.rows
     };
   }
 
@@ -2575,13 +2602,7 @@
       '結果：' + w.headline
     ];
     w.rows.forEach(function (row) { lines.push('・' + row[0] + '：' + row[1]); });
-    return lines.concat([
-      w.text,
-      '',
-      'ラッキーアイテム：' + r.item,
-      'ラッキーカラー：' + r.color,
-      'ラッキータイム：' + r.time,
-      'ラッキーナンバー：' + r.number,
+    return lines.concat([w.text, ''], r.signs.map(function (sign) { return sign.label + '：' + sign.value; }), [
       '',
       '悪い結果は、なかったことにします。 #絶対幸運'
     ]).join('\n');
@@ -2611,6 +2632,7 @@
       lifePathNumber: lifePathNumber, personalDay: personalDay,
       etoOf: etoOf, etoRelation: etoRelation,
       daysToBirthday: daysToBirthday,
+      kodoHours: kodoHours, goodHours: goodHours, daySigns: daySigns,
       castCoins: castCoins, hexagramFromLines: hexagramFromLines, hexagramName: hexagramName, allHexagramNames: allHexagramNames,
       pools: {
         LINEUP: LINEUP, FORTUNES: FORTUNES, TAROT: TAROT, ZODIAC_NAMES: ZODIAC_NAMES, KYUSEI: KYUSEI,
@@ -2622,7 +2644,7 @@
         TRIGRAMS: TRIGRAMS, HEXAGRAMS: HEXAGRAMS,
         SCORE_BANDS: SCORE_BANDS, BAND_TEXTS: BAND_TEXTS,
         TAROT_ADVICE: TAROT_ADVICE, ICHING_ADVICE: ICHING_ADVICE, ZODIAC_TOP_TEXTS: ZODIAC_TOP_TEXTS, ZODIAC_HIGH_TEXTS: ZODIAC_HIGH_TEXTS, BLOOD_TOP_TEXTS: BLOOD_TOP_TEXTS, BIRTHDAY_TOP_TEXTS: BIRTHDAY_TOP_TEXTS,
-        ITEMS: ITEMS, COLORS: COLORS, TIMES: TIMES, NUMBERS: NUMBERS
+        STEM_COLORS: STEM_COLORS, BRANCH_HOURS: BRANCH_HOURS
       }
     };
   }
@@ -2866,11 +2888,11 @@
   }
 
   // ---------- 地の色 ----------
-  // 結果が出ると、地の色はその人の今日のラッキーカラーになる（どの色の上でも黒い文字が読める明るさに合わせてある）
+  // 結果が出ると、地の色は「今日の色」になる。[見本の色, 地に敷く色]。地は、黒い文字が読めて白い紙と見分けられるように薄めてある
   var GROUND = getComputedStyle(document.documentElement).getPropertyValue('--ground').trim();
   var COLOR_CODES = {
-    '黄金色': '#E8C13A', '朱色': '#FF7F50', '紅白': '#F4625F', '山吹色': '#FFB52B', '藤色': '#C6B8EE', '若草色': '#BCD84C', '瑠璃色': '#6FA0F2',
-    '桜色': '#F9B2C5', '真珠色': '#B9C5D3', '茜色': '#E86C6F', '抹茶色': '#B4C774', '空色': '#8CCBEA', '琥珀色': '#EBA54A'
+    '青': ['#1F5FBF', '#6FA0F2'], '縹': ['#2792C3', '#93CBE4'], '赤': ['#E0201B', '#F4625F'], '紫': ['#7A3E9D', '#C3A6EA'], '黄': ['#F5C800', '#F4D03F'],
+    '緑': ['#2E9B4F', '#8CCF7A'], '白': ['#FFFFFF', '#B4BABF'], '紅': ['#E8506E', '#F9A9BB'], '黒': ['#111111', '#969A9E'], '驪黄': ['#8F7A2B', '#C4B35A']
   };
   function setGround(code) {
     document.documentElement.style.setProperty('--ground', code);
@@ -2968,7 +2990,7 @@
 
   function cancelForm() {
     var toResult = back === resultEl;
-    if (toResult) { show(resultEl); setGround(COLOR_CODES[current.color] || GROUND); } else showReady();
+    if (toResult) { show(resultEl); setGround(COLOR_CODES[current.color][1]); } else showReady();
     $(toResult ? 'editResult' : 'editProfile').focus(); // 押した場所へ戻す
   }
 
@@ -3116,6 +3138,13 @@
   }
 
   // 根拠：注記・方式・計算の過程・スコアの内訳（合計付き）
+  function signsBasis(signs) {
+    var box = el('div', 'signs');
+    box.appendChild(el('h3', '', '色・方角・時間・数の決め方'));
+    signs.forEach(function (sign) { box.appendChild(el('p', '', sign.label + '：' + sign.how)); });
+    return box;
+  }
+
   function fillBasis(boxEl, res, reason) {
     boxEl.textContent = '';
     var how = el('div'), sum = el('div');
@@ -3207,14 +3236,15 @@
     $('rFigure').innerHTML = svg(200, 200, figure(w, r, 1));
     $('rMessage').textContent = w.text;
     fillRows($('rRows'), w.rows);
-    $('rItem').textContent = r.item;
-    $('rColor').textContent = r.color;
-    $('rTime').textContent = r.time;
-    $('rNumber').textContent = r.number;
+    fillRows($('rSigns'), r.signs.map(function (sign) { return [sign.label, sign.value]; }));
+    var chip = el('i', 'swatch');
+    chip.style.background = COLOR_CODES[r.color][0];
+    $('rSigns').querySelector('dd').prepend(chip);
     fillBasis($('rBasis'), w);
+    $('rBasis').appendChild(signsBasis(r.signs));
     fillDiscards(r);
     show(resultEl);
-    setGround(COLOR_CODES[r.color] || GROUND);
+    setGround(COLOR_CODES[r.color][1]);
     $('lead').focus({ preventScroll: true });
     if (from && !reducedMotion()) {
       var to = sheetEl.getBoundingClientRect();
