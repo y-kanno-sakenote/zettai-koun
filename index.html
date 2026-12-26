@@ -137,12 +137,16 @@
   [tabindex="-1"]:focus { outline: none; }
   .privacy { margin-top: 12px; font-size: 12px; }
   main:has(#home:not([hidden]) #profileForm:not([hidden])) + footer .foot-privacy { display: none; }
-  .ready { margin-top: 26px; position: relative; }
+  .ready { margin-top: 26px; }
+  .people { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .people button { max-width: 100%; min-height: 50px; padding: 8px 16px; font-size: 17px; font-weight: 600; line-height: 1.4; text-align: left; background: var(--paper); border: 0; cursor: pointer; }
+  .people button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .links { display: flex; justify-content: space-between; }
   .who { font-size: 15px; line-height: 1.5; }
-  .ready .who { padding-right: 60px; }
   .who b { font-size: 22px; font-weight: 700; margin-right: 4px; }
   .who-sub { font-size: 14px; }
-  #editProfile { position: absolute; top: -6px; right: 0; text-align: right; }
+  .me { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  #editProfile { flex: none; text-align: right; }
 
   /* ---------- 占いの実行 ---------- */
   .stage {
@@ -302,14 +306,23 @@
           </div>
         </div>
         <button type="submit" class="btn">占う</button>
-        <button type="button" class="link" id="cancelEdit" hidden>やめる</button>
+        <p class="links">
+          <button type="button" class="link" id="cancelEdit" hidden>やめる</button>
+          <button type="button" class="link" id="removePerson" hidden>登録から消す</button>
+        </p>
         <p class="privacy">入力した内容はこの端末にだけ保存し、外へは送りません。</p>
       </form>
       <div class="ready" id="profileView" hidden>
-        <p class="who"><b id="vName"></b>さん</p>
-        <p class="who-sub" id="vMeta"></p>
+        <div class="people" id="people" role="group" aria-label="占う人" hidden></div>
+        <div class="me">
+          <div>
+            <p class="who" id="vWho"><b id="vName"></b>さん</p>
+            <p class="who-sub" id="vMeta"></p>
+          </div>
+          <button type="button" class="link" id="editProfile">変更</button>
+        </div>
         <button type="button" class="btn" id="start">占う</button>
-        <button type="button" class="link" id="editProfile">変更</button>
+        <button type="button" class="link" id="addPerson">別の人を占う</button>
       </div>
     </div>
   </section>
@@ -351,6 +364,7 @@
     </section>
     <div class="actions">
       <button type="button" class="link" id="again">もう一度占う（今日は同じ結果です）</button>
+      <button type="button" class="link" id="otherResult">別の人を占う</button>
       <button type="button" class="link" id="editResult">名前や生年月日を変える</button>
     </div>
   </section>
@@ -2307,6 +2321,25 @@
     };
   }
 
+  // 名前（空白・全角半角の揺れは無視）・生年月日・血液型が同じなら、同じ人とみなす
+  function samePerson(a, b) {
+    return canonicalName(a.name) === canonicalName(b.name) && a.birth === b.birth && a.blood === b.blood;
+  }
+
+  // 保存してあった中身 → { people: 検証済みの人の並び, at: 選ばれている人の番号 }
+  // 1人だけ覚えていた版（人そのものが入っている）も、その人を1人目として読む。壊れた人だけを除く
+  function restorePeople(raw, todayKey) {
+    var list = raw && Array.isArray(raw.people) ? raw.people : [raw];
+    var people = [], at = 0;
+    list.forEach(function (one, i) {
+      var v = validateProfile(migrateProfile(one), todayKey);
+      if (!v.ok) return;
+      if (raw.at === i) at = people.length;
+      people.push(v.profile);
+    });
+    return { people: people, at: at };
+  }
+
   // 検証済みプロフィール → 表示用の導出値
   function derivePerson(profile) {
     var b = parseBirth(profile.birth);
@@ -2616,7 +2649,7 @@
       stepMsFor: stepMsFor, finaleMsFor: finaleMsFor, totalAnimMs: totalAnimMs, drawRevealMsFor: drawRevealMsFor,
       drawVisual: drawVisual, displayNotes: displayNotes, AUTO_DRAW_NOTE: AUTO_DRAW_NOTE, DRAW_CAPTIONS: DRAW_CAPTIONS,
       stepVisual: stepVisual, FX_BUILDERS: FX_BUILDERS, ZODIAC_SYMBOLS: ZODIAC_SYMBOLS, FX_BOARD_LAYOUT: FX_BOARD_LAYOUT,
-      parseBirth: parseBirth, validateProfile: validateProfile, migrateProfile: migrateProfile,
+      parseBirth: parseBirth, validateProfile: validateProfile, migrateProfile: migrateProfile, restorePeople: restorePeople, samePerson: samePerson,
       derivePerson: derivePerson, seedString: seedString,
       zodiacSign: zodiacSign, zodiacRanking: zodiacRanking, bloodRanking: bloodRanking, drawTarot: drawTarot,
       risshunYear: risshunYear, kyuseiNumber: kyuseiNumber, honmeisei: honmeisei,
@@ -2655,11 +2688,13 @@
   var $ = function (id) { return document.getElementById(id); };
   var home = $('home'), stage = $('stage'), resultEl = $('result'), sheetEl = $('sheet');
   var profileForm = $('profileForm'), profileView = $('profileView');
-  var startBtn = $('start'), cancelBtn = $('cancelEdit'), copyBtn = $('copy');
+  var startBtn = $('start'), cancelBtn = $('cancelEdit'), removeBtn = $('removePerson'), copyBtn = $('copy');
   var running = false;
   var current = null;
-  var profile = null;
-  var back = home; // 入力欄で「やめる」を押したときの戻り先
+  var people = [];    // 登録した人
+  var profile = null; // その中で、いま選ばれている人
+  var editing = null; // 入力欄で直している人。新しい人を入れるときは null
+  var opener = null;  // 入力欄を開いたボタン。「やめる」で押した場所へ戻す
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -2900,20 +2935,27 @@
   }
 
   // ---------- プロフィール ----------
-  function loadProfile() {
-    var raw = null;
-    try { raw = JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch (e) { raw = null; }
-    if (!raw || typeof raw !== 'object') return null;
-    var v = validateProfile(migrateProfile(raw), dateKey(new Date()));
-    if (!v.ok) return null;
-    // v5 形式（姓・名）から移行できたら、新しい形式で保存し直す
-    if (raw.sei != null || raw.mei != null) saveProfile(v.profile);
-    return v.profile;
+  var keeps = true; // 端末に保存できているか。できない環境（プライベートモード等）では、開いている間だけ覚える
+
+  function find(person) {
+    return (person && people.filter(function (p) { return samePerson(p, person); })[0]) || null;
   }
 
-  function saveProfile(p) {
-    // 保存できない環境（プライベートモード等）でも、このセッション中は占える
-    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch (e) { /* noop */ }
+  // 保存を読み直す。別のタブで足した人・消した人を取り込むため、並びを変える前に必ず呼ぶ
+  function loadPeople() {
+    if (!keeps) return;
+    var saved;
+    try { saved = restorePeople(JSON.parse(localStorage.getItem(PROFILE_KEY)), dateKey(new Date())); } catch (e) { return; }
+    people = saved.people;
+    profile = find(profile) || people[saved.at] || null;
+    editing = find(editing);
+  }
+
+  function savePeople() {
+    try {
+      if (people.length) localStorage.setItem(PROFILE_KEY, JSON.stringify({ people: people, at: people.indexOf(profile) }));
+      else localStorage.removeItem(PROFILE_KEY);
+    } catch (e) { keeps = false; }
   }
 
   function show(view) {
@@ -2924,10 +2966,38 @@
     window.scrollTo(0, 0);
   }
 
-  function showReady() {
-    var b = parseBirth(profile.birth);
+  function drawReady() {
+    var several = people.length > 1, b = parseBirth(profile.birth);
+    $('people').textContent = '';
+    if (several) people.forEach(function (p) {
+      var btn = el('button', '', p.name);
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(p === profile));
+      btn.addEventListener('click', function () { choose(p); });
+      $('people').appendChild(btn);
+    });
+    $('people').hidden = !several;
+    $('vWho').hidden = several;
     $('vName').textContent = profile.name;
     $('vMeta').textContent = b.y + '年' + b.m + '月' + b.d + '日生まれ、' + profile.blood + '型';
+    $('addPerson').textContent = several ? '名前を足す' : '別の人を占う';
+  }
+
+  function focusChosen() {
+    ($('people').querySelector('[aria-pressed="true"]') || startBtn).focus();
+  }
+
+  function choose(person) {
+    loadPeople();
+    profile = find(person) || profile;
+    savePeople();
+    if (!profile) { showForm(null); return; }
+    drawReady();
+    focusChosen();
+  }
+
+  function showReady() {
+    drawReady();
     profileForm.hidden = true;
     profileView.hidden = false;
     show(home);
@@ -2972,9 +3042,10 @@
     if (first) first.focus();
   }
 
-  function showForm(from) {
-    back = from === resultEl ? resultEl : home;
-    var src = profile || {}, b = parseBirth(src.birth);
+  function showForm(person, button) {
+    editing = person;
+    opener = button;
+    var src = person || {}, b = parseBirth(src.birth);
     $('pName').value = src.name || '';
     birthY.value = b ? String(b.y) : '';
     birthM.value = b ? String(b.m).padStart(2, '0') : '';
@@ -2983,15 +3054,38 @@
     Array.prototype.forEach.call(profileForm.elements.blood, function (radio) { radio.checked = radio.value === src.blood; });
     showErrors([]);
     cancelBtn.hidden = !profile;
+    removeBtn.hidden = !person;
+    resetRemove();
     profileView.hidden = true;
     profileForm.hidden = false;
     show(home);
   }
 
   function cancelForm() {
-    var toResult = back === resultEl;
-    if (toResult) { show(resultEl); setGround(COLOR_CODES[current.color][1]); } else showReady();
-    $(toResult ? 'editResult' : 'editProfile').focus(); // 押した場所へ戻す
+    if (resultEl.contains(opener)) { show(resultEl); setGround(COLOR_CODES[current.color][1]); } else showReady();
+    opener.focus();
+  }
+
+  // 1回目で文字が変わり、もう一度押すと消える
+  function resetRemove() {
+    removeBtn.textContent = '登録から消す';
+    removeBtn.classList.remove('sure');
+  }
+
+  var askedAt = 0;
+  function removePerson(e) {
+    if (!removeBtn.classList.contains('sure')) {
+      removeBtn.textContent = 'もう一度押すと消えます';
+      removeBtn.classList.add('sure');
+      askedAt = e.timeStamp;
+      return;
+    }
+    if (e.timeStamp - askedAt < 1000) return; // 続けて押しただけでは消さない
+    loadPeople();
+    people = people.filter(function (p) { return p !== editing; });
+    if (people.indexOf(profile) === -1) profile = people[0] || null;
+    savePeople();
+    if (profile) { showReady(); startBtn.focus(); } else { showForm(null); $('pName').focus(); }
   }
 
   function submitProfile(e) {
@@ -3000,14 +3094,20 @@
     var v = validateProfile({
       name: $('pName').value,
       // 名前を変えていなければ、移行前と同じシードを保つ
-      seedName: profile ? profile.seedName : null,
+      seedName: editing ? editing.seedName : null,
       birth: birthFromSelects(),
       blood: checked ? checked.value : ''
     }, dateKey(new Date()));
     showErrors(v.errors);
     if (!v.ok) return;
-    profile = v.profile;
-    saveProfile(profile);
+    loadPeople();
+    // 同じ人がすでにいれば、増やさずにその人を占う
+    var same = people.filter(function (p) { return p !== editing && samePerson(p, v.profile); })[0];
+    if (same) people = people.filter(function (p) { return p !== editing; });
+    else if (editing) people[people.indexOf(editing)] = v.profile;
+    else people.push(v.profile);
+    profile = same || v.profile;
+    savePeople();
     start();
   }
 
@@ -3258,7 +3358,7 @@
   function start() {
     if (running) return;
     // 個人情報が未入力のままでは占えない
-    if (!profile) { showForm(home); return; }
+    if (!profile) { showForm(null); return; }
     running = true;
     // 日付が変わっていれば新しい日の結果になる
     current = computeFortune(dateKey(new Date()), profile);
@@ -3318,13 +3418,26 @@
   $('skip').addEventListener('click', function () { if (skipRun) skipRun(); });
   copyBtn.addEventListener('click', copyResult);
   profileForm.addEventListener('submit', submitProfile);
-  $('editProfile').addEventListener('click', function () { showForm(home); });
-  $('editResult').addEventListener('click', function () { showForm(resultEl); });
+  // 「占う」を押してから画面が替わるまでの間は、ほかのボタンを受け付けない
+  home.addEventListener('click', function (e) { if (running) { e.preventDefault(); e.stopPropagation(); } }, true);
+  ['click', 'input'].forEach(function (type) {
+    profileForm.addEventListener(type, function (e) { if (e.target !== removeBtn) resetRemove(); });
+  });
+  $('editProfile').addEventListener('click', function () { showForm(profile, this); });
+  $('editResult').addEventListener('click', function () { showForm(profile, this); });
+  $('addPerson').addEventListener('click', function () { showForm(null, this); });
+  // 結果の画面からは、登録が2人以上なら名前の並ぶ最初の画面へ、1人だけなら入力欄へ
+  $('otherResult').addEventListener('click', function () { 
+    if (people.length < 2) { showForm(null, this); return; }
+    showReady();
+    focusChosen();
+  });
   cancelBtn.addEventListener('click', cancelForm);
+  removeBtn.addEventListener('click', removePerson);
 
   showToday();
-  profile = loadProfile();
-  if (profile) showReady(); else showForm(home);
+  loadPeople();
+  if (profile) showReady(); else showForm(null);
 })();
 </script>
 </body>
